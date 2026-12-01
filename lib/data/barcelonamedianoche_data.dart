@@ -110,7 +110,7 @@ class BarcelonaMedianocheGame {
     'Biblioteca',
     'Salón Rojo',
     'Jardín Interior',
-    'Bodega',
+    'Despensa',
     'Despacho',
     'Galería',
     'Comedor',
@@ -118,7 +118,7 @@ class BarcelonaMedianocheGame {
   ];
 
   static const List<String> defaultWeapons = [
-    'Copa envenenada',
+    'Taza envenenada',
     'Abrecartas',
     'Candelabro',
     'Bufanda de seda',

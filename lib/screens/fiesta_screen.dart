@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart' hide Text;
 
 import '../widgets/cubo_menu_layout.dart';
-import 'drink_dare_screen.dart';
+import 'ruleta_retos_screen.dart';
 import 'moneda_screen.dart';
 import 'piccolo_screen.dart';
 import 'ping_pong_screen.dart';
@@ -12,7 +14,17 @@ import 'yo_nunca_modes_screen.dart';
 class FiestaScreen extends StatelessWidget {
   const FiestaScreen({super.key});
 
-  static final List<CuboMenuGame> _games = [
+  /// En iOS no se muestra La Ruleta: App Review la considera un juego para
+  /// beber (guideline 4.3(b)). En Android y en la web sigue disponible.
+  static bool get _mostrarRuleta =>
+      kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+
+  static List<CuboMenuGame> get _games => [
+        for (final game in _todosLosJuegos)
+          if (game.title != 'La Ruleta' || _mostrarRuleta) game,
+      ];
+
+  static final List<CuboMenuGame> _todosLosJuegos = [
     CuboMenuGame(
       title: 'Yo Nunca',
       illustration: 'yo_nunca',
@@ -41,7 +53,7 @@ class FiestaScreen extends StatelessWidget {
       title: 'La Ruleta',
       illustration: 'ruleta',
       fallbackIcon: Icons.casino_rounded,
-      builder: (_) => const DrinkDareScreen(),
+      builder: (_) => const RuletaRetosScreen(),
     ),
     CuboMenuGame(
       title: 'Moneda',

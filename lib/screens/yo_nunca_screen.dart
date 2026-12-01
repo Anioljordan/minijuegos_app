@@ -547,7 +547,7 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
                       icon: Icons.pan_tool_alt_rounded,
                       title: '¿Lo has hecho?',
                       text:
-                          'Todos los que sí lo hayan hecho cumplen un castigo. Los que no, se libran.',
+                          'Quien lo haya hecho levanta la mano y, si quiere, cuenta la historia.',
                     ),
 
                     rulesItem(

@@ -2,18 +2,18 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
-import '../data/drink_dare_data.dart';
+import '../data/ruleta_retos_data.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 
-class DrinkDareScreen extends StatefulWidget {
-  const DrinkDareScreen({super.key});
+class RuletaRetosScreen extends StatefulWidget {
+  const RuletaRetosScreen({super.key});
 
   @override
-  State<DrinkDareScreen> createState() => _DrinkDareScreenState();
+  State<RuletaRetosScreen> createState() => _RuletaRetosScreenState();
 }
 
-class _DrinkDareScreenState extends State<DrinkDareScreen>
+class _RuletaRetosScreenState extends State<RuletaRetosScreen>
     with SingleTickerProviderStateMixin {
   final Random random = Random();
 
@@ -75,7 +75,7 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
   }
 
   void girarRuleta() {
-    if (spinning || drinkDareOpciones.isEmpty) return;
+    if (spinning || ruletaRetosOpciones.isEmpty) return;
 
     setState(() {
       spinning = true;
@@ -112,7 +112,7 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
   }
 
   int getSelectedIndex() {
-    final total = drinkDareOpciones.length;
+    final total = ruletaRetosOpciones.length;
     final segmentAngle = 2 * pi / total;
     final normalizedAngle = ((-angle) % (2 * pi) + (2 * pi)) % (2 * pi);
 
@@ -271,10 +271,10 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
 
   void mostrarResultado(int index) {
     final slice = _sliceAt(index);
-    final text = drinkDareOpciones[index];
-    final color = _DrinkWheelPainter.segmentColor(
+    final text = ruletaRetosOpciones[index];
+    final color = _RuletaPainter.segmentColor(
       index,
-      drinkDareOpciones.length,
+      ruletaRetosOpciones.length,
       wheelColors,
     );
     showCuboDialog(
@@ -368,8 +368,8 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
 
   /// Inclinación del puntero: da un "tic" cada vez que pasa una casilla.
   double pointerTilt() {
-    if (!spinning || drinkDareOpciones.isEmpty) return 0;
-    final segment = 2 * pi / drinkDareOpciones.length;
+    if (!spinning || ruletaRetosOpciones.isEmpty) return 0;
+    final segment = 2 * pi / ruletaRetosOpciones.length;
     final within = ((-angle) % segment + segment) % segment / segment;
     return -0.35 * max(0.0, 1 - within * 3.5);
   }
@@ -378,7 +378,7 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
     final hubSize = wheelSize * 0.17;
     final pointerWidth = wheelSize * 0.12;
     final wheelTop = pointerWidth * 0.7;
-    final count = drinkDareOpciones.length;
+    final count = ruletaRetosOpciones.length;
 
     return SizedBox(
       width: wheelSize,
@@ -405,7 +405,7 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
               child: Transform.rotate(
                 angle: angle,
                 child: CustomPaint(
-                  painter: _DrinkWheelPainter(
+                  painter: _RuletaPainter(
                     labels: [
                       for (var i = 0; i < count; i++) tr(_sliceAt(i).label),
                     ],
@@ -469,7 +469,7 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
       fontWeight: FontWeight.w900,
       letterSpacing: -0.2,
     );
-    if (spinning && drinkDareOpciones.isNotEmpty) {
+    if (spinning && ruletaRetosOpciones.isNotEmpty) {
       return Text(
         _sliceAt(getSelectedIndex()).label,
         textAlign: TextAlign.center,
@@ -600,7 +600,7 @@ class _DrinkDareScreenState extends State<DrinkDareScreen>
   }
 }
 
-/// Nombre corto e icono de cada quesito, en el orden de [drinkDareOpciones].
+/// Nombre corto e icono de cada quesito, en el orden de [ruletaRetosOpciones].
 const List<({String label, IconData icon})> _slices = [
   (label: '2 RETOS', icon: Icons.looks_two_rounded),
   (label: '3 RETOS', icon: Icons.looks_3_rounded),
@@ -623,12 +623,12 @@ const List<({String label, IconData icon})> _slices = [
 
 /// Ruleta plana: quesitos de color separados por líneas azules, cada uno
 /// con su icono junto al borde y su nombre a lo largo del radio.
-class _DrinkWheelPainter extends CustomPainter {
+class _RuletaPainter extends CustomPainter {
   final List<String> labels;
   final List<IconData> icons;
   final List<Color> colors;
 
-  const _DrinkWheelPainter({
+  const _RuletaPainter({
     required this.labels,
     required this.icons,
     required this.colors,
@@ -758,7 +758,7 @@ class _DrinkWheelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DrinkWheelPainter oldDelegate) {
+  bool shouldRepaint(covariant _RuletaPainter oldDelegate) {
     return !listEquals(oldDelegate.labels, labels) ||
         !listEquals(oldDelegate.icons, icons) ||
         oldDelegate.colors != colors;

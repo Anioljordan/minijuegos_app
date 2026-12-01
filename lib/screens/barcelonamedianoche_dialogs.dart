@@ -164,8 +164,8 @@ extension _BmDialogs on _BarcelonaMedianocheScreenState {
     final title = editingRooms ? 'mis lugares' : 'mis armas';
     final label = editingRooms ? 'LUGARES DISPONIBLES' : 'OBJETOS DEL CRIMEN';
     final hint = editingRooms
-        ? 'Biblioteca\nSalón\nJardín\nBodega'
-        : 'Copa\nAbrecartas\nCandelabro\nBufanda';
+        ? 'Biblioteca\nSalón\nJardín\nDespensa'
+        : 'Taza\nAbrecartas\nCandelabro\nBufanda';
     final defaults = editingRooms
         ? BarcelonaMedianocheGame.defaultRooms
         : BarcelonaMedianocheGame.defaultWeapons;

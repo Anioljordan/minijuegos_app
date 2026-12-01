@@ -451,7 +451,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
                   rulesItem(
                     icon: Icons.groups_rounded,
                     title: 'El más señalado',
-                    text: 'La persona con más votos tendra castigo.',
+                    text: 'La persona con más votos suma un punto. Al final gana quien tenga menos.',
                   ),
 
                   const SizedBox(height: 8),
