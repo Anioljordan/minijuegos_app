@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
 import 'i18n_text.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../core/app_settings.dart';
 import '../widgets/app_logo_button.dart';
 import 'cubo_game_widgets.dart';
@@ -197,17 +196,6 @@ class AppSettingsSheet {
                     ),
                   ),
 
-                  const SizedBox(height: 4),
-
-                  Text(
-                    'cubo.anioldev.com',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: white.withOpacity(0.42),
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
 
                   const SizedBox(height: 24),
 
@@ -516,16 +504,6 @@ class AppSettingsSheet {
                         },
                       ),
 
-                      const SizedBox(height: 10),
-
-                      _settingsAction(
-                        white: white,
-                        icon: Icons.language_rounded,
-                        title: 'Web de Cubo',
-                        onTap: () {
-                          _openAniolDev(context);
-                        },
-                      ),
 
                       const SizedBox(height: 18),
 
@@ -555,17 +533,6 @@ class AppSettingsSheet {
                               ),
                             ),
 
-                            const SizedBox(height: 4),
-
-                            Text(
-                              'cubo.anioldev.com',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: white.withValues(alpha: 0.42),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -745,19 +712,5 @@ class AppSettingsSheet {
         ),
       ),
     );
-  }
-
-  static Future<void> _openAniolDev(BuildContext context) async {
-    final uri = Uri.parse('https://cubo.anioldev.com');
-
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('No se ha podido abrir la web.')),
-        );
-    }
   }
 }
