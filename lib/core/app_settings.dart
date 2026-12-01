@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'plataforma.dart';
 
 class AppSettings extends ChangeNotifier {
   AppSettings._();
@@ -77,13 +76,11 @@ class AppSettings extends ChangeNotifier {
   }
 
   String t(String key) {
-    if (key == 'party' && esIOS) key = 'partyIos';
     final translations = {
       'es': {
         'chooseYour': 'escoge tu',
         'mood': 'mood',
         'party': 'fiesta',
-        'partyIos': 'risas',
         'chill': 'chill',
         'settings': 'Ajustes',
         'language': 'Idioma',
@@ -106,7 +103,6 @@ class AppSettings extends ChangeNotifier {
         'chooseYour': 'tria el teu',
         'mood': 'mood',
         'party': 'festa',
-        'partyIos': 'riures',
         'chill': 'chill',
         'settings': 'Configuració',
         'language': 'Idioma',
@@ -129,7 +125,6 @@ class AppSettings extends ChangeNotifier {
         'chooseYour': 'choose your',
         'mood': 'mood',
         'party': 'party',
-        'partyIos': 'fun',
         'chill': 'chill',
         'settings': 'Settings',
         'language': 'Language',
