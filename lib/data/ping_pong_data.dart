@@ -99,19 +99,3 @@ const List<String> preguntasPingPong = [
   'Di 5 emojis.',
   'Di 5 cosas redondas.',
 ];
-
-const List<String> castigosPingPong = [
-
-  '2 castigos.',
-  '3 castigos.',
-  '4 castigos.',
-  'un castigazo.',
-  'Reparte 2 castigos.',
-  'Reparte 3 castigos.',
-  'Reparte 4 castigos.',
-  'castigo durante 4 segundos.',
-  'El de tu derecha te pone un castigo.',
-  'El de tu izquierda elige tu castigo.',
-  'Elige a alguien para castigar contigo.',
-  'Todos castigos menos tú.',
-];

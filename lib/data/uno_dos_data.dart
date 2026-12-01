@@ -1,9 +1,9 @@
 const String unoDosAviso =
-    'Todos los retos son opcionales. Si alguien no quiere hacer uno, puede pasar o recibir un castigo. Respeta siempre los límites de los demás.';
+    'Todos los retos son opcionales. Si alguien no quiere hacer uno, puede pasar sin problema. Respeta siempre los límites de los demás.';
 
 /// Acciones de serie de 1 & 2.
 const List<String> unoDosAcciones = [
-  'El 1 y el 2 hacen piedra, papel o tijera. El perdedor recibe un castigo.',
+  'El 1 y el 2 hacen piedra, papel o tijera. El ganador suma un punto.',
   'El 1 inventa una norma para el 2 durante una ronda.',
   'El 2 inventa una norma para el 1 durante una ronda.',
   'El 1 elige una palabra prohibida para el 2 durante una ronda.',
@@ -14,8 +14,8 @@ const List<String> unoDosAcciones = [
   'El 2 deja que el 1 le pase un cubito de hielo por el cuello.',
   'El 1 le hace cosquillas al 2 durante cinco segundos, solo si el 2 acepta.',
   'El 2 le hace cosquillas al 1 durante cinco segundos, solo si el 1 acepta.',
-  'El 1 y el 2 hacen una pelea de pulgares. El perdedor recibe un castigo.',
-  'El 1 y el 2 hacen una pelea de miradas. El primero que se ría recibe un castigo.',
+  'El 1 y el 2 hacen una pelea de pulgares. El ganador suma un punto.',
+  'El 1 y el 2 hacen una pelea de miradas. Si uno se ríe, el otro suma un punto.',
   'El 2 tiene diez segundos para conseguir que el 1 diga «no».',
   'El 1 tiene diez segundos para conseguir que el 2 diga «sí».',
   'El 2 copia exactamente todo lo que haga el 1 durante veinte segundos.',
@@ -76,7 +76,7 @@ const List<String> unoDosAcciones = [
   'El 2 tiene diez segundos para quitarle una prenda exterior o un accesorio al 1, si el 1 acepta.',
   'El 1 alimenta al 2 con un aperitivo elegido por el 2.',
   'El 1 y el 2 comen al mismo tiempo un aperitivo pequeño y seguro sin usar las manos.',
-  'El 2 le pone un castigo al 1.',
+  'El 2 le pone un reto al 1.',
   'El 1 tiene diez segundos para hacer reír al 2.',
   'El 2 le da un masaje en los hombros al 1 durante cinco segundos, si el 1 acepta.',
   'El 1 mira fijamente al 2 durante cinco segundos sin reírse.',
@@ -98,7 +98,7 @@ const List<String> unoDosAcciones = [
   'El 2 dice algo atrevido mirando al 1 a los ojos.',
   'El 1 le pone al 2 su mirada más seductora.',
   'El 2 le dice algo romántico al 1 como si estuviera en una telenovela.',
-  'El 1 se acerca muy despacio al 2. El primero que se ría recibe un castigo.',
+  'El 1 se acerca muy despacio al 2. Si uno se ríe, el otro suma un punto.',
   'El 2 le dice al 1 su mejor frase para ligar.',
   'El 1 finge que se cae y el 2 tiene que salvarle.',
   'El 1 hace un sonido de pato cada vez que el 2 hable durante una ronda.',

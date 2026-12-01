@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
 
+import '../core/plataforma.dart';
 import '../widgets/cubo_menu_layout.dart';
-import 'drink_dare_screen.dart';
+import 'ruleta_retos_screen.dart';
 import 'moneda_screen.dart';
 import 'piccolo_screen.dart';
 import 'ping_pong_screen.dart';
@@ -12,7 +13,15 @@ import 'yo_nunca_modes_screen.dart';
 class FiestaScreen extends StatelessWidget {
   const FiestaScreen({super.key});
 
-  static final List<CuboMenuGame> _games = [
+  /// En iOS no se muestra La Ruleta (ver core/plataforma.dart).
+  static bool get _mostrarRuleta => !esIOS;
+
+  static List<CuboMenuGame> get _games => [
+        for (final game in _todosLosJuegos)
+          if (game.title != 'La Ruleta' || _mostrarRuleta) game,
+      ];
+
+  static final List<CuboMenuGame> _todosLosJuegos = [
     CuboMenuGame(
       title: 'Yo Nunca',
       illustration: 'yo_nunca',
@@ -41,7 +50,7 @@ class FiestaScreen extends StatelessWidget {
       title: 'La Ruleta',
       illustration: 'ruleta',
       fallbackIcon: Icons.casino_rounded,
-      builder: (_) => const DrinkDareScreen(),
+      builder: (_) => const RuletaRetosScreen(),
     ),
     CuboMenuGame(
       title: 'Moneda',
@@ -60,7 +69,7 @@ class FiestaScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CuboMenuLayout(
-      title: 'fiesta',
+      title: esIOS ? 'risas' : 'fiesta',
       heroIllustration: 'fiesta_hero',
       mirrored: false,
       games: _games,

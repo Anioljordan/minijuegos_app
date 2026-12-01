@@ -192,7 +192,7 @@ class _PingPongScreenState extends State<PingPongScreen> {
                     icon: Icons.warning_rounded,
                     title: 'Si falla o duda',
                     text:
-                        'Si duda, falla o tarda demasiado PIERDE y tiene que hacer un reto.',
+                        'Si duda, falla o tarda demasiado, PIERDE la ronda y suma un punto en contra.',
                   ),
                   rulesItem(
                     icon: Icons.arrow_forward_rounded,

@@ -1309,8 +1309,8 @@ const List<Map<String, String>> questionPairsData = [
     'impostor': '¿Cuánto tardas en arreglarte para salir?',
   },
   {
-    'normal': '¿Qué bebida tomas más?',
-    'impostor': '¿Qué bebida no probarías nunca?',
+    'normal': '¿Qué refresco tomas más?',
+    'impostor': '¿Qué refresco no probarías nunca?',
   },
   {
     'normal': '¿Cuántos países has visitado?',
@@ -1573,8 +1573,8 @@ const List<Map<String, String>> questionPairsData = [
     'impostor': '¿Qué canción estás harto de escuchar?',
   },
   {
-    'normal': '¿Cuál es tu bebida favorita?',
-    'impostor': '¿Qué bebida te parece sobrevalorada?',
+    'normal': '¿Cuál es tu refresco favorito?',
+    'impostor': '¿Qué refresco te parece sobrevalorado?',
   },
   {
     'normal': '¿Cuál es tu postre favorito?',

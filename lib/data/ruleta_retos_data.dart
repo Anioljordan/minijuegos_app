@@ -1,4 +1,4 @@
-const List<String> drinkDareOpciones = [
+const List<String> ruletaRetosOpciones = [
   'DOS RETOS',
   'TRES RETOS',
   'CASCADA',
