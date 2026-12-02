@@ -1,5 +1,21 @@
 import 'dart:math' as math;
 
+/// Dificultad de la máquina: cuánto mira hacia delante y con qué
+/// probabilidad suelta una jugada al azar en lugar de la mejor.
+enum CuatroEnRayaDificultad {
+  facil(depth: 2, randomMoveChance: 0.35),
+  normal(depth: 4, randomMoveChance: 0.1),
+  dificil(depth: 7, randomMoveChance: 0);
+
+  const CuatroEnRayaDificultad({
+    required this.depth,
+    required this.randomMoveChance,
+  });
+
+  final int depth;
+  final double randomMoveChance;
+}
+
 /// Rival de 4 en raya: minimax con poda alfa-beta.
 ///
 /// El tablero es una matriz [filas][columnas] con 0 = vacío y el número de
@@ -16,10 +32,25 @@ class CuatroEnRayaAi {
   static const int _infinity = _winScore * 10;
 
   final int depth;
+
+  /// Probabilidad (0-1) de jugar una columna al azar. Solo en fácil/normal.
+  final double randomMoveChance;
   final math.Random _random;
 
-  CuatroEnRayaAi({this.depth = 7, math.Random? random})
-    : _random = random ?? math.Random();
+  CuatroEnRayaAi({
+    this.depth = 7,
+    this.randomMoveChance = 0,
+    math.Random? random,
+  }) : _random = random ?? math.Random();
+
+  CuatroEnRayaAi.forDifficulty(
+    CuatroEnRayaDificultad dificultad, {
+    math.Random? random,
+  }) : this(
+         depth: dificultad.depth,
+         randomMoveChance: dificultad.randomMoveChance,
+         random: random,
+       );
 
   /// Mejor columna para [me] contra [rival]. Si varias valen lo mismo,
   /// elige una al azar entre ellas para no jugar siempre igual.
@@ -31,6 +62,9 @@ class CuatroEnRayaAi {
     final grid = [for (final row in board) List<int>.of(row)];
     final moves = _validMoves(grid);
     if (moves.isEmpty) return 0;
+    if (randomMoveChance > 0 && _random.nextDouble() < randomMoveChance) {
+      return moves[_random.nextInt(moves.length)];
+    }
 
     var best = -_infinity;
     final bestMoves = <int>[];
@@ -75,8 +109,14 @@ class CuatroEnRayaAi {
     var best = -_infinity;
     for (final col in moves) {
       final row = _drop(grid, col, player);
-      final score =
-          -_negamax(grid, depthLeft - 1, -beta, -alpha, other, player);
+      final score = -_negamax(
+        grid,
+        depthLeft - 1,
+        -beta,
+        -alpha,
+        other,
+        player,
+      );
       grid[row][col] = 0;
       if (score > best) best = score;
       if (best > alpha) alpha = best;
@@ -101,12 +141,7 @@ class CuatroEnRayaAi {
     throw StateError('Columna $col llena');
   }
 
-  static const List<(int, int)> _directions = [
-    (0, 1),
-    (1, 0),
-    (1, 1),
-    (1, -1),
-  ];
+  static const List<(int, int)> _directions = [(0, 1), (1, 0), (1, 1), (1, -1)];
 
   bool _isWinAt(List<List<int>> grid, int row, int col, int player) {
     for (final (dr, dc) in _directions) {

@@ -99,7 +99,10 @@ class _CuboSecretRevealState extends State<CuboSecretReveal>
                   child: AnimatedBuilder(
                     animation: _lift,
                     builder: (context, child) => Opacity(
-                      opacity: const Interval(0.1, _revealAt).transform(_lift.value),
+                      opacity: const Interval(
+                        0.1,
+                        _revealAt,
+                      ).transform(_lift.value),
                       child: child,
                     ),
                     child: SingleChildScrollView(
@@ -275,6 +278,10 @@ class CuboSecretFace extends StatelessWidget {
   final String? description;
   final Widget? extra;
 
+  /// Personaje (nombre del SVG de `assets/images/juegos`) que sustituye al
+  /// icono redondo, sobre un halo de [color].
+  final String? illustration;
+
   const CuboSecretFace({
     super.key,
     required this.icon,
@@ -283,19 +290,31 @@ class CuboSecretFace extends StatelessWidget {
     required this.title,
     this.description,
     this.extra,
+    this.illustration,
   });
 
   @override
   Widget build(BuildContext context) {
+    final character = illustration;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 84,
-          height: 84,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          child: Icon(icon, color: CuboColors.blueInk, size: 42),
-        ),
+        if (character == null)
+          Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            child: Icon(icon, color: CuboColors.blueInk, size: 42),
+          )
+        else
+          _CharacterPortrait(
+            illustration: character,
+            color: color,
+            size: (MediaQuery.sizeOf(context).height * 0.17).clamp(
+              100.0,
+              180.0,
+            ),
+          ),
         const SizedBox(height: 16),
         Text(
           tr(label).toUpperCase(),
@@ -353,6 +372,46 @@ class CuboSecretFace extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Personaje sobre un halo de su color (como los roles de La Asamblea).
+class _CharacterPortrait extends StatelessWidget {
+  final String illustration;
+  final Color color;
+  final double size;
+
+  const _CharacterPortrait({
+    required this.illustration,
+    required this.color,
+    required this.size,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    color.withValues(alpha: 0.55),
+                    color.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          CuboIllustration(illustration, size: size * 0.94),
+        ],
+      ),
     );
   }
 }

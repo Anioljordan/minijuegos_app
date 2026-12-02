@@ -337,7 +337,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     setState(() => _setupStep = step);
   }
 
-  /// Jugadores de derecha según el total (sin contar al Líder Oculto).
+  /// Jugadores de derecha según el total (sin contar al Dictador).
   static int _rightCount(int total) {
     if (total <= 6) return 1;
     if (total <= 8) return 2;
@@ -358,24 +358,21 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
   }
 
   List<AsambleaPlayer> _assignRoles(List<AsambleaPlayer> originalPlayers) {
-    final random = Random();
-    final players =
-        originalPlayers.map((p) => AsambleaPlayer(name: p.name)).toList()
-          ..shuffle(random);
+    // Los jugadores conservan su orden (es el orden en que se pasan el
+    // móvil para ver la carta); lo que se baraja son los roles. Antes se
+    // barajaban los jugadores y el Dictador quedaba siempre el primero.
+    final total = originalPlayers.length;
+    final numDerecha = _rightCount(total);
+    final roles = <AsambleaRole>[
+      AsambleaRole.liderOculto,
+      for (int i = 0; i < numDerecha; i++) AsambleaRole.derecha,
+      for (int i = numDerecha + 1; i < total; i++) AsambleaRole.izquierda,
+    ]..shuffle(Random());
 
-    final numDerecha = _rightCount(players.length);
-
-    players[0].role = AsambleaRole.liderOculto;
-
-    for (int i = 1; i <= numDerecha; i++) {
-      players[i].role = AsambleaRole.derecha;
-    }
-
-    for (int i = numDerecha + 1; i < players.length; i++) {
-      players[i].role = AsambleaRole.izquierda;
-    }
-
-    return players;
+    return [
+      for (int i = 0; i < total; i++)
+        AsambleaPlayer(name: originalPlayers[i].name)..role = roles[i],
+    ];
   }
 
   void _snack(String text) {
@@ -427,7 +424,6 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
   }
 
   Widget buildTopBar({required bool compact}) {
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -489,7 +485,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CuboSetupInfoRow(
-                title: 'Líder Oculto',
+                title: 'Dictador',
                 icon: Icons.visibility_off_rounded,
                 value: '1',
               ),

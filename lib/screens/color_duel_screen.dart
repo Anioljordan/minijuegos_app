@@ -211,7 +211,6 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
   }
 
   Widget _buildTopBar({required bool compact}) {
-
     final bool showRound = _phase != ColorDuelPhase.setup;
 
     return Column(
@@ -833,12 +832,13 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
                     ),
                     SizedBox(height: compact ? 14 : 18),
                     Text(
-                      tr('El color sale al pulsar Preparado'),
+                      '¿${player.name} preparado? Pulsa el botón para ver el color',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: CuboColors.whiteA(0.6),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        color: CuboColors.whiteA(0.78),
+                        fontSize: compact ? 14 : 15,
+                        height: 1.25,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],

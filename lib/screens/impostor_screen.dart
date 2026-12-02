@@ -1250,7 +1250,10 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   }
 
   Widget buildPassPhone({required bool compact}) {
-    final isImpostor = currentPlayerIsImpostor();
+    // En el modo de preguntas el impostor no sabe que lo es: su carta
+    // tiene que verse igual que las demás, solo cambia la pregunta.
+    final isImpostor =
+        currentPlayerIsImpostor() && selectedMode != ImpostorMode.question;
     final isLast = currentPlayerIndex == playersCount - 1;
 
     return Column(
@@ -1270,6 +1273,9 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
             face: CuboSecretFace(
               icon: isImpostor ? Icons.visibility_off_rounded : modeIcon,
               color: isImpostor ? CuboColors.alert : modeColor,
+              illustration: isImpostor
+                  ? 'impostor_impostor'
+                  : 'impostor_inocente',
               label: isImpostor ? 'TU PAPEL' : selectedCategory,
               title: getPlayerSecretDisplay(),
               extra: showHints && selectedHint.isNotEmpty && isImpostor

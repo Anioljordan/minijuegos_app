@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/i18n_text.dart';
+import '../widgets/cubo_dialog.dart';
 import '../data/animales_profesionales_data.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../core/app_settings.dart';
@@ -21,14 +23,76 @@ class _AnimalesProfesionalesScreenState
   AnimalProfesionalItem? _itemActual;
   bool _oculto = false;
 
-  void _generarNuevo() {
-    final animal = AnimalesProfesionalesData
-        .animales[_random.nextInt(AnimalesProfesionalesData.animales.length)];
+  static const _todos = RangeValues(
+    AnimalesProfesionalesData.nivelMinimo * 1.0,
+    AnimalesProfesionalesData.nivelMaximo * 1.0,
+  );
+  static const _prefAnimales = 'animales_prof_rango_animales';
+  static const _prefProfesiones = 'animales_prof_rango_profesiones';
 
-    final profesion =
-        AnimalesProfesionalesData.profesiones[_random.nextInt(
-          AnimalesProfesionalesData.profesiones.length,
-        )];
+  /// Dificultad de cada mitad de la carta, por separado.
+  RangeValues _rangoAnimales = _todos;
+  RangeValues _rangoProfesiones = _todos;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarRangos();
+  }
+
+  Future<void> _cargarRangos() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _rangoAnimales = _leerRango(prefs.getStringList(_prefAnimales));
+      _rangoProfesiones = _leerRango(prefs.getStringList(_prefProfesiones));
+    });
+  }
+
+  static RangeValues _leerRango(List<String>? guardado) {
+    if (guardado == null || guardado.length != 2) return _todos;
+    final desde = double.tryParse(guardado[0]);
+    final hasta = double.tryParse(guardado[1]);
+    if (desde == null || hasta == null || desde > hasta) return _todos;
+    return RangeValues(
+      desde.clamp(_todos.start, _todos.end),
+      hasta.clamp(_todos.start, _todos.end),
+    );
+  }
+
+  Future<void> _guardarRangos() async {
+    final prefs = await SharedPreferences.getInstance();
+    String n(double v) => v.round().toString();
+    await prefs.setStringList(_prefAnimales, [
+      n(_rangoAnimales.start),
+      n(_rangoAnimales.end),
+    ]);
+    await prefs.setStringList(_prefProfesiones, [
+      n(_rangoProfesiones.start),
+      n(_rangoProfesiones.end),
+    ]);
+  }
+
+  Map<String, String> _alAzar(
+    List<Map<String, String>> lista,
+    RangeValues rango,
+  ) {
+    final candidatos = AnimalesProfesionalesData.entreNiveles(
+      lista,
+      rango.start.round(),
+      rango.end.round(),
+    );
+    // Si un rango se quedara vacío, mejor sacar cualquiera que nada.
+    final fuente = candidatos.isEmpty ? lista : candidatos;
+    return fuente[_random.nextInt(fuente.length)];
+  }
+
+  void _generarNuevo() {
+    final animal = _alAzar(AnimalesProfesionalesData.animales, _rangoAnimales);
+    final profesion = _alAzar(
+      AnimalesProfesionalesData.profesiones,
+      _rangoProfesiones,
+    );
 
     setState(() {
       _itemActual = AnimalProfesionalItem(
@@ -129,11 +193,63 @@ class _AnimalesProfesionalesScreenState
     );
   }
 
+  void _mostrarDificultad() {
+    showCuboDialog(
+      context: context,
+      builder: (_) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          void cambiar(VoidCallback cambio) {
+            setState(cambio);
+            setDialogState(() {});
+            _guardarRangos();
+          }
+
+          return CuboDialogFrame(
+            icon: Icons.tune_rounded,
+            title: 'dificultad',
+            trailing: const CuboDialogCloseButton(),
+            children: [
+              const CuboDialogNote(
+                'Elige por separado lo difícil que es la mímica del animal y la de la profesión.',
+              ),
+              const SizedBox(height: 14),
+              _RangoNiveles(
+                titulo: 'ANIMALES',
+                icono: Icons.pets_rounded,
+                valores: _rangoAnimales,
+                onChanged: (v) => cambiar(() => _rangoAnimales = v),
+              ),
+              const SizedBox(height: 18),
+              _RangoNiveles(
+                titulo: 'PROFESIONES',
+                icono: Icons.work_rounded,
+                valores: _rangoProfesiones,
+                onChanged: (v) => cambiar(() => _rangoProfesiones = v),
+              ),
+              const SizedBox(height: 10),
+              CuboDialogButton(
+                label: 'LISTO',
+                onTap: () => Navigator.of(context).pop(),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _botonDificultad() {
+    return CuboPressable(
+      onTap: _mostrarDificultad,
+      child: const CuboStatusChip('dificultad', icon: Icons.tune_rounded),
+    );
+  }
+
   Widget buildTopBar({required bool compact}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CuboGameHeader(onRules: mostrarNormas),
+        CuboGameHeader(onRules: mostrarNormas, status: _botonDificultad()),
         SizedBox(height: compact ? 6 : 12),
         CuboGameTitle(
           'animales profesionales',
@@ -298,6 +414,102 @@ class _AnimalesProfesionalesScreenState
           localizedProfessionName(item.profesion, language),
           textAlign: TextAlign.center,
           style: _bigWord,
+        ),
+      ],
+    );
+  }
+}
+
+/// Rango de dificultad (Fácil · Media · Difícil) con dos tiradores.
+class _RangoNiveles extends StatelessWidget {
+  final String titulo;
+  final IconData icono;
+  final RangeValues valores;
+  final ValueChanged<RangeValues> onChanged;
+
+  const _RangoNiveles({
+    required this.titulo,
+    required this.icono,
+    required this.valores,
+    required this.onChanged,
+  });
+
+  static const _nombres = ['Fácil', 'Media', 'Difícil'];
+
+  String _nombre(double nivel) => tr(_nombres[nivel.round() - 1]);
+
+  @override
+  Widget build(BuildContext context) {
+    final resumen = valores.start == valores.end
+        ? _nombre(valores.start)
+        : '${_nombre(valores.start)} – ${_nombre(valores.end)}';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(icono, color: CuboColors.chill, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              titulo,
+              style: const TextStyle(
+                color: CuboColors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.7,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              resumen,
+              style: TextStyle(
+                color: CuboColors.whiteA(0.75),
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 6,
+            activeTrackColor: CuboColors.chill,
+            inactiveTrackColor: CuboColors.whiteA(0.18),
+            thumbColor: CuboColors.white,
+            overlayColor: CuboColors.whiteA(0.12),
+            activeTickMarkColor: CuboColors.whiteA(0.7),
+            inactiveTickMarkColor: CuboColors.whiteA(0.35),
+            rangeThumbShape: const RoundRangeSliderThumbShape(
+              enabledThumbRadius: 11,
+            ),
+          ),
+          child: RangeSlider(
+            values: valores,
+            min: AnimalesProfesionalesData.nivelMinimo * 1.0,
+            max: AnimalesProfesionalesData.nivelMaximo * 1.0,
+            divisions:
+                AnimalesProfesionalesData.nivelMaximo -
+                AnimalesProfesionalesData.nivelMinimo,
+            onChanged: onChanged,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final nombre in _nombres)
+                Text(
+                  nombre,
+                  style: TextStyle(
+                    color: CuboColors.whiteA(0.6),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );

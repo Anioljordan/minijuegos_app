@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -834,28 +835,34 @@ class _EscalaScreenState extends State<EscalaScreen> {
                 });
               }
 
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: interactivo
-                    ? (details) => actualizar(details.localPosition)
-                    : null,
-                onPanStart: interactivo
-                    ? (details) => actualizar(details.localPosition)
-                    : null,
-                onPanUpdate: interactivo
-                    ? (details) => actualizar(details.localPosition)
-                    : null,
-                child: CustomPaint(
-                  size: gaugeSize,
-                  painter: NeedleGaugePainter(
-                    valorPrincipal: valor?.toDouble(),
-                    valorSecundario: valorSecundario?.toDouble(),
-                    mostrarZonasPuntuacion: mostrarZonasPuntuacion,
-                    centroZonas: (centroZonas ?? valor ?? valorSecundario ?? 50)
-                        .toDouble(),
-                    marcaReal: marcaReal?.toDouble(),
-                  ),
+              final painted = CustomPaint(
+                size: gaugeSize,
+                painter: NeedleGaugePainter(
+                  valorPrincipal: valor?.toDouble(),
+                  valorSecundario: valorSecundario?.toDouble(),
+                  mostrarZonasPuntuacion: mostrarZonasPuntuacion,
+                  centroZonas: (centroZonas ?? valor ?? valorSecundario ?? 50)
+                      .toDouble(),
+                  marcaReal: marcaReal?.toDouble(),
                 ),
+              );
+              if (!interactivo) return painted;
+
+              // El arrastre se queda el gesto en cuanto el dedo toca el
+              // medidor, así la pantalla no hace scroll al mover la aguja.
+              return RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  _EagerPanGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        _EagerPanGestureRecognizer
+                      >(_EagerPanGestureRecognizer.new, (recognizer) {
+                        recognizer.onDown = (d) => actualizar(d.localPosition);
+                        recognizer.onUpdate = (d) =>
+                            actualizar(d.localPosition);
+                      }),
+                },
+                child: painted,
               );
             },
           ),
@@ -1673,6 +1680,15 @@ class _EscalaScreenState extends State<EscalaScreen> {
         ),
       ),
     );
+  }
+}
+
+/// Arrastre que gana al scroll: acepta el gesto en cuanto el dedo baja.
+class _EagerPanGestureRecognizer extends PanGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
   }
 }
 

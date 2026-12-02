@@ -8,6 +8,7 @@ import '../core/app_settings.dart';
 import '../core/cuatro_en_raya_ai.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
+import '../widgets/cubo_setup_widgets.dart';
 
 enum CuatroEnRayaMode { twoPlayers, vsMachine }
 
@@ -32,7 +33,12 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
   bool juegoTerminado = false;
 
   CuatroEnRayaMode modoJuego = CuatroEnRayaMode.twoPlayers;
+  CuatroEnRayaDificultad dificultad = CuatroEnRayaDificultad.normal;
   bool maquinaPensando = false;
+
+  /// false = configuración (modo y dificultad); true = tablero.
+  bool enPartida = false;
+  int pasoConfig = 0;
 
   bool get esTurnoMaquina =>
       modoJuego == CuatroEnRayaMode.vsMachine && jugadorActual == 2;
@@ -246,14 +252,15 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
   Future<int> _elegirColumnaMaquina() async {
     final tableroActual = [for (final fila in tablero) List<int>.of(fila)];
     try {
-      return await compute(_columnaMaquina, tableroActual);
+      return await compute(_columnaMaquina, (tableroActual, dificultad));
     } catch (_) {
-      return _columnaMaquina(tableroActual);
+      return _columnaMaquina((tableroActual, dificultad));
     }
   }
 
   Future<void> _jugarMaquina() async {
     if (!mounted ||
+        !enPartida ||
         modoJuego != CuatroEnRayaMode.vsMachine ||
         jugadorActual != 2 ||
         juegoTerminado ||
@@ -276,7 +283,7 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
 
       final columna = await _elegirColumnaMaquina();
 
-      if (!mounted || juegoTerminado || jugadorActual != 2) {
+      if (!mounted || !enPartida || juegoTerminado || jugadorActual != 2) {
         return;
       }
 
@@ -905,6 +912,16 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
     );
   }
 
+  Widget _botonNormas(bool compact) => circleButton(
+    compact: compact,
+    onTap: mostrarNormas,
+    child: Icon(
+      Icons.question_mark_rounded,
+      color: CuboColors.white,
+      size: compact ? 23 : 27,
+    ),
+  );
+
   Widget buildTopBar({required bool compact}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -916,26 +933,30 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
               compact: compact,
               onTap: () => Navigator.pop(context),
             ),
-
-            circleButton(
-              compact: compact,
-              onTap: mostrarNormas,
-              child: Icon(
-                Icons.question_mark_rounded,
-                color: CuboColors.white,
-                size: compact ? 23 : 27,
-              ),
-            ),
+            _botonNormas(compact),
           ],
         ),
-
         SizedBox(height: compact ? 8 : 16),
-
         CuboGameTitle(
           '4 en raya',
           side: CuboTitleSide.chill,
+          illustration: 'cuatro_raya',
           compact: compact,
         ),
+      ],
+    );
+  }
+
+  /// Barra de la partida: volver a la configuración, turno y normas. Ocupa
+  /// una sola fila para dejar el alto al tablero.
+  Widget buildGameBar({required bool compact}) {
+    return Row(
+      children: [
+        AppLogoButton(compact: compact, onTap: volverAConfiguracion),
+        const SizedBox(width: 10),
+        Expanded(child: buildTurnCard()),
+        const SizedBox(width: 10),
+        _botonNormas(compact),
       ],
     );
   }
@@ -983,102 +1004,103 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
     );
   }
 
-  Widget _buildModeOption({
-    required String label,
-    required IconData icon,
-    required CuatroEnRayaMode mode,
-    required bool compact,
-  }) {
-    final selected = modoJuego == mode;
+  String _nombreDificultad(CuatroEnRayaDificultad d) => switch (d) {
+    CuatroEnRayaDificultad.facil => 'Fácil',
+    CuatroEnRayaDificultad.normal => 'Normal',
+    CuatroEnRayaDificultad.dificil => 'Difícil',
+  };
 
-    return Expanded(
-      child: Material(
-        color: selected ? CuboColors.white : CuboColors.whiteA(0.08),
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? CuboColors.white : CuboColors.whiteA(0.45),
-            width: 1.4,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _cambiarModo(mode),
-          child: Container(
-            height: compact ? 40 : 44,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: compact ? 18 : 20,
-                  color: selected ? CuboColors.blue : CuboColors.white,
-                ),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: selected ? CuboColors.blue : CuboColors.white,
-                      fontSize: compact ? 10.5 : 12,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.25,
-                    ),
-                  ),
-                ),
-              ],
+  Widget buildConfiguracion() {
+    final contraMaquina = modoJuego == CuatroEnRayaMode.vsMachine;
+    final pasos = [
+      CuboSetupStep(
+        title: 'MODO',
+        icon: Icons.sports_esports_rounded,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CuboSetupOption(
+              title: '2 jugadores',
+              subtitle: 'Rojo contra amarillo en el mismo móvil',
+              icon: Icons.people_alt_rounded,
+              selected: !contraMaquina,
+              onTap: () =>
+                  setState(() => modoJuego = CuatroEnRayaMode.twoPlayers),
             ),
-          ),
+            const SizedBox(height: 12),
+            CuboSetupOption(
+              title: 'VS máquina',
+              subtitle: 'Juegas con las rojas',
+              icon: Icons.smart_toy_rounded,
+              selected: contraMaquina,
+              onTap: () =>
+                  setState(() => modoJuego = CuatroEnRayaMode.vsMachine),
+            ),
+          ],
         ),
       ),
+      if (contraMaquina)
+        CuboSetupStep(
+          title: 'DIFICULTAD',
+          icon: Icons.speed_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (d, subtitulo, icono) in const [
+                (
+                  CuatroEnRayaDificultad.facil,
+                  'Se despista a menudo',
+                  Icons.sentiment_satisfied_rounded,
+                ),
+                (
+                  CuatroEnRayaDificultad.normal,
+                  'Piensa unas jugadas y a veces falla',
+                  Icons.psychology_rounded,
+                ),
+                (
+                  CuatroEnRayaDificultad.dificil,
+                  'No perdona ni una',
+                  Icons.local_fire_department_rounded,
+                ),
+              ]) ...[
+                if (d != CuatroEnRayaDificultad.facil)
+                  const SizedBox(height: 12),
+                CuboSetupOption(
+                  title: _nombreDificultad(d),
+                  subtitle: subtitulo,
+                  icon: icono,
+                  selected: dificultad == d,
+                  onTap: () => setState(() => dificultad = d),
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
+
+    return CuboSetupSteps(
+      key: const ValueKey('configuracion'),
+      steps: pasos,
+      index: pasoConfig.clamp(0, pasos.length - 1),
+      onStepChanged: (paso) => setState(() => pasoConfig = paso),
+      onStart: empezarPartida,
     );
   }
 
-  Widget buildGameModeSelector({required bool compact}) {
-    return Row(
-      children: [
-        _buildModeOption(
-          label: '2 JUGADORES',
-          icon: Icons.people_alt_rounded,
-          mode: CuatroEnRayaMode.twoPlayers,
-          compact: compact,
-        ),
-        const SizedBox(width: 8),
-        _buildModeOption(
-          label: 'VS MÁQUINA',
-          icon: Icons.smart_toy_rounded,
-          mode: CuatroEnRayaMode.vsMachine,
-          compact: compact,
-        ),
-      ],
-    );
-  }
-
-  void _cambiarModo(CuatroEnRayaMode nuevoModo) {
-    if (modoJuego == nuevoModo) return;
-
+  /// Empieza desde cero con el modo y la dificultad elegidos.
+  void empezarPartida() {
+    reiniciarMarcadorYJuego();
     setState(() {
-      modoJuego = nuevoModo;
       maquinaPensando = false;
+      enPartida = true;
+    });
+  }
 
-      puntosRojo = 0;
-      puntosAmarillo = 0;
-      empates = 0;
-
-      tablero = List.generate(filas, (_) => List.filled(columnas, 0));
-
-      jugadorInicial = 1;
-      jugadorActual = 1;
-      juegoTerminado = false;
-      animando = false;
-      animColumna = null;
-      animJugador = null;
-      animFilaVisual = 0;
-      hoverColumna = null;
-      fichasGanadoras = [];
-      historialJugadas = [];
+  void volverAConfiguracion() {
+    setState(() {
+      enPartida = false;
+      pasoConfig = 0;
+      maquinaPensando = false;
     });
   }
 
@@ -1087,7 +1109,7 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: CuboDecorations.glass(radius: CuboRadii.md),
       child: Row(
         children: [
@@ -1113,6 +1135,8 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
               children: [
                 Text(
                   textoTurno(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: CuboColors.white,
                     fontSize: 17,
@@ -1123,12 +1147,14 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
                 const SizedBox(height: 2),
                 Text(
                   maquinaPensando
-                      ? 'La máquina está pensando...'
+                      ? 'La máquina piensa…'
                       : animando
-                      ? 'La ficha está cayendo...'
+                      ? 'La ficha cae…'
                       : esTurnoMaquina
-                      ? 'Espera la jugada de la máquina'
-                      : 'Pulsa una columna para jugar',
+                      ? 'Espera a la máquina'
+                      : 'Toca una columna',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: CuboColors.white.withValues(alpha: 0.68),
                     fontSize: 11.5,
@@ -1173,7 +1199,7 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
               behavior: HitTestBehavior.opaque,
               onTap: () => colocarFicha(columna),
               child: SizedBox(
-                height: 22,
+                height: _altoVistaPrevia,
                 child: Center(
                   child: AnimatedScale(
                     duration: const Duration(milliseconds: 160),
@@ -1278,21 +1304,60 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
     );
   }
 
-  Widget buildBoardCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [boardBlue, boardBlueDark],
-        ),
-        borderRadius: CuboRadii.lgAll,
-        border: Border.all(color: CuboColors.whiteA(0.35), width: 1.4),
-        boxShadow: CuboShadows.soft,
-      ),
-      child: AspectRatio(aspectRatio: columnas / filas, child: buildTablero()),
+  static const double _bordeTablero = 10;
+  static const double _altoVistaPrevia = 22;
+
+  /// El tablero más grande que cabe en el hueco libre, sin deformarse.
+  Widget buildZonaTablero() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final interiorAncho = constraints.maxWidth - _bordeTablero * 2;
+        final interiorAlto =
+            constraints.maxHeight - _bordeTablero * 2 - _altoVistaPrevia - 4;
+        final celda = (interiorAncho / columnas)
+            .clamp(0.0, interiorAlto / filas)
+            .toDouble();
+        final ancho = celda * columnas;
+
+        return Center(
+          child: SizedBox(
+            width: ancho + _bordeTablero * 2,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: _bordeTablero,
+                  ),
+                  child: buildPreviewRow(),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.all(_bordeTablero),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [boardBlue, boardBlueDark],
+                    ),
+                    borderRadius: CuboRadii.lgAll,
+                    border: Border.all(
+                      color: CuboColors.whiteA(0.35),
+                      width: 1.4,
+                    ),
+                    boxShadow: CuboShadows.soft,
+                  ),
+                  child: SizedBox(
+                    width: ancho,
+                    height: celda * filas,
+                    child: buildTablero(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1355,89 +1420,15 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
                       horizontalPadding,
                       compact ? 11 : 16,
                     ),
-                    child: Column(
-                      children: [
-                        buildTopBar(compact: compact),
-
-                        SizedBox(height: compact ? 10 : 14),
-                        buildGameModeSelector(compact: compact),
-
-                        const SizedBox(height: 8),
-
-                        buildMarcador(),
-
-                        const SizedBox(height: 8),
-
-                        buildTurnCard(),
-
-                        const SizedBox(height: 4),
-
-                        buildPreviewRow(),
-
-                        const SizedBox(height: 4),
-
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.topCenter,
-                            child: buildBoardCard(),
+                    child: enPartida
+                        ? buildPartida(compact: compact)
+                        : Column(
+                            children: [
+                              buildTopBar(compact: compact),
+                              SizedBox(height: compact ? 12 : 18),
+                              Expanded(child: buildConfiguracion()),
+                            ],
                           ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed:
-                                    animando ||
-                                        maquinaPensando ||
-                                        juegoTerminado ||
-                                        historialJugadas.length <
-                                            (modoJuego ==
-                                                    CuatroEnRayaMode.vsMachine
-                                                ? 2
-                                                : 1)
-                                    ? null
-                                    : deshacerJugada,
-                                style: secondaryButtonStyle(),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 13),
-                                  child: Text(
-                                    'DESHACER',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.4,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(width: 12),
-
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: reiniciarJuego,
-                                style: mainButtonStyle(CuboColors.white),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 13),
-                                  child: Text(
-                                    'REINICIAR',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.4,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
                   );
                 },
               ),
@@ -1445,6 +1436,68 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget buildPartida({required bool compact}) {
+    return Column(
+      children: [
+        buildGameBar(compact: compact),
+        SizedBox(height: compact ? 8 : 12),
+        buildMarcador(),
+        SizedBox(height: compact ? 6 : 10),
+        Expanded(child: buildZonaTablero()),
+        const SizedBox(height: 12),
+
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed:
+                    animando ||
+                        maquinaPensando ||
+                        juegoTerminado ||
+                        historialJugadas.length <
+                            (modoJuego == CuatroEnRayaMode.vsMachine ? 2 : 1)
+                    ? null
+                    : deshacerJugada,
+                style: secondaryButtonStyle(),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 13),
+                  child: Text(
+                    'DESHACER',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 12),
+
+            Expanded(
+              child: ElevatedButton(
+                onPressed: reiniciarJuego,
+                style: mainButtonStyle(CuboColors.white),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 13),
+                  child: Text(
+                    'REINICIAR',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -1506,5 +1559,9 @@ class WinningLinePainter extends CustomPainter {
 }
 
 /// Fuera de la clase para poder mandarla a otro hilo con `compute`.
-int _columnaMaquina(List<List<int>> tablero) =>
-    CuatroEnRayaAi().chooseColumn(tablero, me: 2, rival: 1);
+int _columnaMaquina((List<List<int>>, CuatroEnRayaDificultad) datos) {
+  final (tablero, dificultad) = datos;
+  return CuatroEnRayaAi.forDifficulty(
+    dificultad,
+  ).chooseColumn(tablero, me: 2, rival: 1);
+}
