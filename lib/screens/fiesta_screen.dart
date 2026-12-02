@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+    show kIsWeb;
 import 'package:flutter/material.dart' hide Text;
 
 import '../widgets/cubo_menu_layout.dart';
@@ -14,10 +14,9 @@ import 'yo_nunca_modes_screen.dart';
 class FiestaScreen extends StatelessWidget {
   const FiestaScreen({super.key});
 
-  /// En iOS no se muestra La Ruleta: App Review la considera un juego para
-  /// beber (guideline 4.3(b)). En Android y en la web sigue disponible.
-  static bool get _mostrarRuleta =>
-      kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+  /// La Ruleta solo se muestra en la web. En iOS App Review la considera un
+  /// juego para beber (guideline 4.3(b)) y en Android se quita igual.
+  static bool get _mostrarRuleta => kIsWeb;
 
   static List<CuboMenuGame> get _games => [
         for (final game in _todosLosJuegos)
