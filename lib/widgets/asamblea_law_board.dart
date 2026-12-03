@@ -49,6 +49,14 @@ class AsambleaLawBoard extends StatelessWidget {
   final List<(IconData, String)> legend;
   final bool compact;
 
+  /// Se pone en la siguiente casilla libre, para saber adónde volar la carta
+  /// cuando se aprueba una ley.
+  final Key? nextSlotKey;
+
+  /// Carta que se pinta en cada casilla con ley aprobada (la misma que se
+  /// ve al elegirlas). Si es null, se usa la casilla de color.
+  final Widget? lawCard;
+
   const AsambleaLawBoard({
     super.key,
     required this.title,
@@ -59,6 +67,8 @@ class AsambleaLawBoard extends StatelessWidget {
     this.powers = const {},
     this.legend = const [],
     this.compact = false,
+    this.nextSlotKey,
+    this.lawCard,
   });
 
   @override
@@ -185,6 +195,9 @@ class AsambleaLawBoard extends StatelessWidget {
   /// palillos en pantallas muy altas.
   static const double _maxSlotRatio = 2.4;
 
+  /// Proporción alto/ancho de las cartas de ley (kAsambleaCardRatio).
+  static const double _cardRatio = 1.45;
+
   Widget _slots() {
     return LayoutBuilder(
       builder: (context, box) {
@@ -198,7 +211,12 @@ class AsambleaLawBoard extends StatelessWidget {
               children: [
                 for (var i = 1; i <= total; i++) ...[
                   if (i > 1) SizedBox(width: gap),
-                  Expanded(child: _slot(i)),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: i == active + 1 ? nextSlotKey : null,
+                      child: _slot(i),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -258,7 +276,7 @@ class AsambleaLawBoard extends StatelessWidget {
       );
     }
 
-    return AnimatedContainer(
+    final slot = AnimatedContainer(
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeOutBack,
       decoration: BoxDecoration(
@@ -284,6 +302,27 @@ class AsambleaLawBoard extends StatelessWidget {
       ),
       child: Center(
         child: FittedBox(fit: BoxFit.scaleDown, child: content),
+      ),
+    );
+    if (!filled) return slot;
+
+    final card = lawCard;
+    final filledSlot = card == null
+        ? slot
+        : Center(
+            child: AspectRatio(aspectRatio: 1 / _cardRatio, child: card),
+          );
+
+    // Al llenarse, la casilla "recibe" la carta: cae un poco grande y rebota.
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('ley-$number'),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutBack,
+      child: filledSlot,
+      builder: (context, t, child) => Transform.scale(
+        scale: 1.25 - 0.25 * t,
+        child: Opacity(opacity: (0.4 + 0.6 * t).clamp(0.0, 1.0), child: child),
       ),
     );
   }

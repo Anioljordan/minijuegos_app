@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/uno_dos_data.dart';
@@ -16,6 +17,9 @@ class UnoDosScreen extends StatefulWidget {
 
 class _UnoDosScreenState extends State<UnoDosScreen> {
   final Random random = Random();
+
+  /// Contenido que ya ha salido en partidas recientes.
+  NoRepeatBag? _bolsa;
 
   static const String storageKey = 'uno_dos_acciones_personalizadas';
 
@@ -64,19 +68,25 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
   Future<void> cargarAcciones() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final guardadas =
-        await loadListWithDefaults(prefs, storageKey, unoDosAcciones);
+    final guardadas = await loadListWithDefaults(
+      prefs,
+      storageKey,
+      unoDosAcciones,
+    );
+    final bolsa = await NoRepeatBag.load('uno_dos');
 
     if (!mounted) return;
+    _bolsa = bolsa;
 
     final lista = List<String>.from(guardadas);
 
-    final baraja = List<String>.from(lista)..shuffle(random);
+    final baraja = bolsa.drawPile(lista);
 
     String actual = '';
 
     if (baraja.isNotEmpty) {
       actual = baraja.removeLast();
+      bolsa.markUsed(actual);
     }
 
     setState(() {
@@ -271,6 +281,7 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
     }
 
     final siguiente = accionesDisponibles.removeLast();
+    _bolsa?.markUsed(siguiente);
 
     setState(() {
       accionActual = siguiente;

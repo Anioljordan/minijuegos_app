@@ -7,6 +7,7 @@ import 'asamblea_roles_screen.dart';
 import 'asamblea_board_screen.dart';
 import '../widgets/asamblea_rules_dialog.dart';
 import '../widgets/app_logo_button.dart';
+import '../widgets/cubo_dialog.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../widgets/cubo_setup_widgets.dart';
 
@@ -18,6 +19,31 @@ class AsambleaPlayer {
   bool isAlive;
 
   AsambleaPlayer({required this.name, this.role, this.isAlive = true});
+}
+
+/// Jugadores de derecha según el total (sin contar al Dictador).
+int asambleaRightCount(int total) {
+  if (total <= 6) return 1;
+  if (total <= 8) return 2;
+  return 3;
+}
+
+/// Reparte los roles de una partida nueva. Los jugadores conservan su orden
+/// (es el orden en que se pasan el móvil para ver la carta); lo que se
+/// baraja son los roles, así el Dictador no sale siempre el primero.
+List<AsambleaPlayer> repartirRolesAsamblea(List<String> nombres) {
+  final total = nombres.length;
+  final numDerecha = asambleaRightCount(total);
+  final roles = <AsambleaRole>[
+    AsambleaRole.liderOculto,
+    for (int i = 0; i < numDerecha; i++) AsambleaRole.derecha,
+    for (int i = numDerecha + 1; i < total; i++) AsambleaRole.izquierda,
+  ]..shuffle(Random());
+
+  return [
+    for (int i = 0; i < total; i++)
+      AsambleaPlayer(name: nombres[i])..role = roles[i],
+  ];
 }
 
 class AsambleaSetupScreen extends StatefulWidget {
@@ -66,141 +92,38 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     });
   }
 
+  /// Al entrar, los últimos jugadores ya están puestos. Solo se pregunta
+  /// algo si hay una partida a medias: continuarla o reiniciar.
   Future<void> _showStartupDialogIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
-    final hasSavedGame = prefs.getString(savedGameKey) != null;
-    final hasLastPlayers = prefs.getString(lastPlayersKey) != null;
+    if (prefs.getString(savedGameKey) == null || !mounted) return;
 
-    if (!hasSavedGame && !hasLastPlayers) return;
-    if (!mounted) return;
-
-    await showCuboDialog(
+    final continuar = await showCuboDialog<bool>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-            decoration: CuboDecorations.dialog(),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const CuboDialogHeader(
-                  title: 'la asamblea',
-                  icon: Icons.account_balance_rounded,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  'Tienes datos guardados. ¿Qué quieres hacer?',
-                  style: TextStyle(
-                    color: CuboColors.white.withValues(alpha: 0.76),
-                    fontSize: 14,
-                    height: 1.35,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (hasSavedGame) ...[
-                  _dialogButton(
-                    text: 'Continuar partida',
-                    icon: Icons.play_arrow_rounded,
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      await _continueSavedGame();
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                if (hasLastPlayers) ...[
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      await _newGameWithLastPlayers();
-                    },
-                    style: secondaryButtonStyle(),
-                    icon: const Icon(Icons.history_rounded),
-                    label: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 13),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'ÚLTIMOS JUGADORES',
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(context);
-                    await _startFromScratch();
-                  },
-                  style: secondaryButtonStyle(),
-                  icon: const Icon(Icons.restart_alt_rounded),
-                  label: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 13),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'EMPEZAR DESDE CERO',
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      builder: (dialogContext) => CuboDialogFrame(
+        icon: Icons.account_balance_rounded,
+        title: 'la asamblea',
+        children: [
+          const CuboDialogNote('Hay una partida a medias. ¿Qué quieres hacer?'),
+          CuboDialogButton(
+            label: 'CONTINUAR PARTIDA',
+            onTap: () => Navigator.pop(dialogContext, true),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _dialogButton({
-    required String text,
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        style: mainButtonStyle(),
-        icon: Icon(icon, color: CuboColors.blue),
-        label: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              tr(text).toUpperCase(),
-              maxLines: 1,
-              softWrap: false,
-              style: const TextStyle(
-                color: CuboColors.blue,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.4,
-              ),
-            ),
+          CuboDialogButton(
+            label: 'REINICIAR',
+            primary: false,
+            onTap: () => Navigator.pop(dialogContext, false),
           ),
-        ),
+        ],
       ),
     );
+
+    if (continuar == true) {
+      await _continueSavedGame();
+    } else {
+      await prefs.remove(savedGameKey);
+    }
   }
 
   Future<void> _continueSavedGame() async {
@@ -210,30 +133,6 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
       context,
       MaterialPageRoute(builder: (_) => const AsambleaBoardScreen(players: [])),
     );
-  }
-
-  Future<void> _newGameWithLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove(savedGameKey);
-    await _loadLastPlayers();
-
-    if (!mounted) return;
-    _snack('Últimos jugadores cargados para nueva partida');
-  }
-
-  Future<void> _startFromScratch() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove(savedGameKey);
-
-    setState(() {
-      _players.clear();
-      _controller.clear();
-    });
-
-    if (!mounted) return;
-    _snack('Empieza una partida nueva desde cero');
   }
 
   Future<void> _loadLastPlayers() async {
@@ -337,17 +236,12 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     setState(() => _setupStep = step);
   }
 
-  /// Jugadores de derecha según el total (sin contar al Dictador).
-  static int _rightCount(int total) {
-    if (total <= 6) return 1;
-    if (total <= 8) return 2;
-    return 3;
-  }
-
   void _startGame() {
     if (!_checkPlayersCount()) return;
 
-    final playersWithRoles = _assignRoles(_players);
+    final playersWithRoles = repartirRolesAsamblea([
+      for (final p in _players) p.name,
+    ]);
 
     Navigator.push(
       context,
@@ -355,24 +249,6 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
         builder: (_) => AsambleaRolesScreen(players: playersWithRoles),
       ),
     );
-  }
-
-  List<AsambleaPlayer> _assignRoles(List<AsambleaPlayer> originalPlayers) {
-    // Los jugadores conservan su orden (es el orden en que se pasan el
-    // móvil para ver la carta); lo que se baraja son los roles. Antes se
-    // barajaban los jugadores y el Dictador quedaba siempre el primero.
-    final total = originalPlayers.length;
-    final numDerecha = _rightCount(total);
-    final roles = <AsambleaRole>[
-      AsambleaRole.liderOculto,
-      for (int i = 0; i < numDerecha; i++) AsambleaRole.derecha,
-      for (int i = numDerecha + 1; i < total; i++) AsambleaRole.izquierda,
-    ]..shuffle(Random());
-
-    return [
-      for (int i = 0; i < total; i++)
-        AsambleaPlayer(name: originalPlayers[i].name)..role = roles[i],
-    ];
   }
 
   void _snack(String text) {
@@ -460,7 +336,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
 
   Widget _buildSetupSteps() {
     final total = _players.length;
-    final right = _rightCount(total);
+    final right = asambleaRightCount(total);
     return CuboSetupSteps(
       index: _setupStep,
       onStepChanged: _goToStep,

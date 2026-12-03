@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/escala_data.dart';
 import '../widgets/app_logo_button.dart';
@@ -82,9 +83,21 @@ class _EscalaScreenState extends State<EscalaScreen> {
     super.dispose();
   }
 
+  /// Escalas de la app que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsa;
+
+  static String _idEscala(Map<String, String> e) =>
+      '${e['izquierda']}|${e['derecha']}';
+
+  Map<String, String> _escalaAleatoria() =>
+      _bolsa?.pick<Map<String, String>>(escalasJuego, idOf: _idEscala) ??
+      escalasJuego[random.nextInt(escalasJuego.length)];
+
   Future<void> inicializarPantalla() async {
     await cargarEscalasGuardadas();
+    _bolsa = await NoRepeatBag.load('escala');
 
+    // Solo es la escala de partida: no cuenta como usada hasta que se elige.
     escalaActual = escalasJuego[random.nextInt(escalasJuego.length)];
     valorReal = random.nextInt(101);
     valorAdivinado = 50;
@@ -170,7 +183,7 @@ class _EscalaScreenState extends State<EscalaScreen> {
 
   void usarEscalaAleatoria() {
     setState(() {
-      escalaActual = escalasJuego[random.nextInt(escalasJuego.length)];
+      escalaActual = _escalaAleatoria();
       escalaActualEsPersonalizada = false;
       valorReal = random.nextInt(101);
       valorAdivinado = 50;
@@ -181,6 +194,7 @@ class _EscalaScreenState extends State<EscalaScreen> {
   }
 
   void usarEscalaElegida(Map<String, String> escala) {
+    _bolsa?.markUsed(_idEscala(escala));
     setState(() {
       escalaActual = escala;
       escalaActualEsPersonalizada = false;

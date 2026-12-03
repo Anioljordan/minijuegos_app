@@ -7,6 +7,7 @@ import 'asamblea_setup_screen.dart';
 import 'asamblea_roles_screen.dart';
 import '../widgets/asamblea_law_board.dart';
 import '../widgets/asamblea_role_portrait.dart';
+import '../widgets/asamblea_law_cards.dart';
 import '../widgets/asamblea_rules_dialog.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_dialog.dart';
@@ -47,6 +48,21 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
   int? siguientePresidenteForzado;
 
   bool partidaTerminada = false;
+
+  /// Siguiente casilla libre de cada tablero (destino de la carta aprobada).
+  final GlobalKey _slotIzquierdaKey = GlobalKey();
+  final GlobalKey _slotDerechaKey = GlobalKey();
+
+  /// La carta aprobada aparece en grande y vuela a su casilla del tablero.
+  Future<void> _animarLeyAlTablero(LeyType ley) async {
+    final key = ley == LeyType.izquierda ? _slotIzquierdaKey : _slotDerechaKey;
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    final target = box == null || !box.hasSize
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    await playAsambleaLawFlight(context, ley: ley, target: target);
+  }
+
   Future<void> _mostrarDialogoSalirTablero() async {
     await showCuboDialog(
       context: context,
@@ -270,6 +286,9 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
 
     final ley = mazo.removeAt(0);
 
+    await _animarLeyAlTablero(ley);
+    if (!mounted) return;
+
     setState(() {
       if (ley == LeyType.izquierda) {
         leyesIzquierda++;
@@ -469,7 +488,10 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     }
 
     final leyFinal = await _modalPortavoz(cartasTrasPresidente);
-    if (leyFinal == null) return;
+    if (leyFinal == null || !mounted) return;
+
+    await _animarLeyAlTablero(leyFinal);
+    if (!mounted) return;
 
     setState(() {
       if (leyFinal == LeyType.izquierda) {
@@ -490,26 +512,6 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
 
     _pasarSiguienteTurno();
     await _guardarPartida();
-  }
-
-  /// Carta de ley dentro de un popup; oculta, solo muestra el reverso.
-  Widget _dialogLeyCard({
-    required LeyType ley,
-    required bool visible,
-    required VoidCallback? onTap,
-    bool selected = false,
-  }) {
-    return CuboDialogOption(
-      label: visible ? _textoLey(ley) : 'Carta oculta',
-      icon: visible
-          ? (ley == LeyType.izquierda
-                ? Icons.shield_rounded
-                : Icons.gavel_rounded)
-          : Icons.visibility_off_rounded,
-      color: visible ? _colorLey(ley) : null,
-      selected: selected,
-      onTap: onTap,
-    );
   }
 
   /// Opciones (índice, nombre) de los jugadores vivos.
@@ -548,21 +550,19 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                           : 'Selecciona las 2 cartas que pasarán a la siguiente elección'
                     : 'Cartas ocultas para pasar el móvil',
               ),
-              for (var index = 0; index < cartas.length; index++)
-                _dialogLeyCard(
-                  ley: cartas[index],
-                  visible: cartasVisibles,
-                  selected:
-                      cartasVisibles && cartasSeleccionadas.contains(index),
-                  onTap: cartasVisibles
-                      ? () => setModalState(() {
-                          if (!cartasSeleccionadas.remove(index) &&
-                              cartasSeleccionadas.length < 2) {
-                            cartasSeleccionadas.add(index);
-                          }
-                        })
-                      : null,
-                ),
+              AsambleaLawHand(
+                cards: cartas,
+                hidden: !cartasVisibles,
+                selected: cartasSeleccionadas,
+                onTap: cartasVisibles
+                    ? (index) => setModalState(() {
+                        if (!cartasSeleccionadas.remove(index) &&
+                            cartasSeleccionadas.length < 2) {
+                          cartasSeleccionadas.add(index);
+                        }
+                      })
+                    : null,
+              ),
               CuboDialogButton(
                 label: 'CONFIRMAR CARTAS',
                 onTap: cartasVisibles && listas
@@ -608,18 +608,17 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                   ? 'Pulsa una carta para aprobarla'
                   : 'Cartas ocultas para pasar el móvil',
             ),
-            for (var index = 0; index < cartas.length; index++)
-              _dialogLeyCard(
-                ley: cartas[index],
-                visible: cartasVisibles,
-                onTap: cartasVisibles
-                    ? () {
-                        // La otra carta se descarta.
-                        descarte.add(cartas[1 - index]);
-                        Navigator.pop(dialogContext, cartas[index]);
-                      }
-                    : null,
-              ),
+            AsambleaLawHand(
+              cards: cartas,
+              hidden: !cartasVisibles,
+              onTap: cartasVisibles
+                  ? (index) {
+                      // La otra carta se descarta.
+                      descarte.add(cartas[1 - index]);
+                      Navigator.pop(dialogContext, cartas[index]);
+                    }
+                  : null,
+            ),
           ],
         ),
       ),
@@ -723,8 +722,7 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                   ? 'Memoriza las leyes y vuelve a ocultarlas si vas a pasar el móvil'
                   : 'Cartas ocultas para pasar el móvil',
             ),
-            for (final ley in preview)
-              _dialogLeyCard(ley: ley, visible: cartasVisibles, onTap: null),
+            AsambleaLawHand(cards: preview, hidden: !cartasVisibles),
             CuboDialogButton(
               label: 'CERRAR',
               onTap: () => Navigator.pop(dialogContext),
@@ -803,38 +801,30 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     await showAsambleaRulesDialog(context);
   }
 
-  List<AsambleaPlayer> _crearNuevaPartidaMismosJugadores() {
-    final random = Random();
+  /// Nueva partida con los mismos jugadores: se reparten roles nuevos y se
+  /// va directamente al reparto, sin pasar por la configuración.
+  Future<void> _reiniciarMismosJugadores() async {
+    final nuevosJugadores = repartirRolesAsamblea([
+      for (final player in players) player.name,
+    ]);
+    await _borrarPartidaGuardada();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => AsambleaRolesScreen(players: nuevosJugadores),
+      ),
+    );
+  }
 
-    final nuevosJugadores =
-        players
-            .map((player) => AsambleaPlayer(name: player.name, isAlive: true))
-            .toList()
-          ..shuffle(random);
-
-    final total = nuevosJugadores.length;
-
-    int numDerecha;
-
-    if (total <= 6) {
-      numDerecha = 1;
-    } else if (total <= 8) {
-      numDerecha = 2;
-    } else {
-      numDerecha = 3;
-    }
-
-    nuevosJugadores[0].role = AsambleaRole.liderOculto;
-
-    for (int i = 1; i <= numDerecha; i++) {
-      nuevosJugadores[i].role = AsambleaRole.derecha;
-    }
-
-    for (int i = numDerecha + 1; i < nuevosJugadores.length; i++) {
-      nuevosJugadores[i].role = AsambleaRole.izquierda;
-    }
-
-    return nuevosJugadores;
+  /// Vuelve a la configuración (con los últimos jugadores ya puestos) para
+  /// cambiar quién juega.
+  Future<void> _reiniciarConOtrosJugadores() async {
+    await _borrarPartidaGuardada();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AsambleaSetupScreen()),
+      (route) => route.isFirst,
+    );
   }
 
   Future<void> _mostrarGanador(String titulo, String mensaje) async {
@@ -1119,23 +1109,9 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () async {
-                              final nuevosJugadores =
-                                  _crearNuevaPartidaMismosJugadores();
-
-                              await _borrarPartidaGuardada();
-
-                              if (!mounted) return;
-
+                            onPressed: () {
                               Navigator.of(dialogContext).pop();
-
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (_) => AsambleaRolesScreen(
-                                    players: nuevosJugadores,
-                                  ),
-                                ),
-                              );
+                              _reiniciarMismosJugadores();
                             },
                             style: CuboButtons.primary(padding: null),
                             child: const Padding(
@@ -1149,7 +1125,7 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                                   SizedBox(width: 9),
                                   Expanded(
                                     child: Text(
-                                      'REPETIR · MISMOS JUGADORES',
+                                      'REINICIAR PARTIDA',
                                       textAlign: TextAlign.center,
                                       maxLines: 2,
                                       style: TextStyle(
@@ -1173,19 +1149,9 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton(
-                            onPressed: () async {
-                              await _borrarPartidaGuardada();
-
-                              if (!mounted) return;
-
+                            onPressed: () {
                               Navigator.of(dialogContext).pop();
-
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (_) => const AsambleaSetupScreen(),
-                                ),
-                                (route) => route.isFirst,
-                              );
+                              _reiniciarConOtrosJugadores();
                             },
                             style: secondaryButtonStyle(),
                             child: const Padding(
@@ -1195,12 +1161,16 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                                 children: [
                                   Icon(Icons.group_add_outlined, size: 21),
                                   SizedBox(width: 9),
-                                  Text(
-                                    'CAMBIAR JUGADORES',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.3,
+                                  Flexible(
+                                    child: Text(
+                                      'REINICIAR CON OTROS JUGADORES',
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.3,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1267,7 +1237,7 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
   }
 
   Future<void> _reiniciarPartida() async {
-    final confirmado = await showCuboDialog<bool>(
+    final opcion = await showCuboDialog<int>(
       context: context,
       builder: (dialogContext) => CuboDialogFrame(
         icon: Icons.restart_alt_rounded,
@@ -1275,23 +1245,25 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
         children: [
           const CuboDialogNote('Se perderá el progreso actual.'),
           CuboDialogButton(
-            label: 'REINICIAR',
-            onTap: () => Navigator.pop(dialogContext, true),
+            label: 'REINICIAR PARTIDA',
+            onTap: () => Navigator.pop(dialogContext, 1),
+          ),
+          CuboDialogButton(
+            label: 'REINICIAR CON OTROS JUGADORES',
+            primary: false,
+            onTap: () => Navigator.pop(dialogContext, 2),
           ),
           CuboDialogButton(
             label: 'CANCELAR',
             primary: false,
-            onTap: () => Navigator.pop(dialogContext, false),
+            onTap: () => Navigator.pop(dialogContext),
           ),
         ],
       ),
     );
 
-    if (confirmado != true) return;
-
-    await _borrarPartidaGuardada();
-    if (!mounted) return;
-    Navigator.pop(context);
+    if (opcion == 1) await _reiniciarMismosJugadores();
+    if (opcion == 2) await _reiniciarConOtrosJugadores();
   }
 
   void _snack(String text) {
@@ -1497,6 +1469,8 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
             total: 5,
             active: leyesIzquierda,
             palette: AsambleaBoardPalette.izquierda,
+            nextSlotKey: _slotIzquierdaKey,
+            lawCard: const AsambleaLawCardFace(ley: LeyType.izquierda),
             compact: compact,
           ),
         ),
@@ -1508,6 +1482,8 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
             total: 6,
             active: leyesDerecha,
             palette: AsambleaBoardPalette.derecha,
+            nextSlotKey: _slotDerechaKey,
+            lawCard: const AsambleaLawCardFace(ley: LeyType.derecha),
             powers: poderes,
             legend: leyenda,
             compact: compact,

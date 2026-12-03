@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import '../widgets/color_wheel_picker.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
@@ -95,14 +96,21 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
 
   Timer? _timer;
 
+  static const String _memoryKey = 'memoria_fotografica';
+
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-    });
+    _loadLastPlayers();
   }
+
+  Future<void> _loadLastPlayers() async {
+    final saved = await LastPlayers.load(_memoryKey);
+    if (!mounted || saved.isEmpty || _setupPlayerNames.isNotEmpty) return;
+    setState(() => _setupPlayerNames.addAll(saved.take(maxPlayers)));
+  }
+
+  void _saveLastPlayers() => LastPlayers.save(_memoryKey, _setupPlayerNames);
 
   @override
   void dispose() {
@@ -432,6 +440,7 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
       _setupPlayerNames.add(name);
       _playerNameController.clear();
     });
+    _saveLastPlayers();
   }
 
   void _removeSetupPlayer(int index) {
@@ -442,6 +451,7 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     setState(() {
       _setupPlayerNames.removeAt(index);
     });
+    _saveLastPlayers();
   }
 
   void _changeRounds(int delta) {

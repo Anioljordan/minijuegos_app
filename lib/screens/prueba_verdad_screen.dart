@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/prueba_verdad_data.dart' as datos;
@@ -16,6 +17,10 @@ class PruebaVerdadScreen extends StatefulWidget {
 
 class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
   final Random random = Random();
+
+  /// Verdades y pruebas que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsaVerdades;
+  NoRepeatBag? _bolsaPruebas;
 
   static const String storageVerdades = 'prueba_verdad_verdades_personalizadas';
 
@@ -85,18 +90,28 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
   Future<void> cargarDatos() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final verdadesGuardadas =
-        await loadListWithDefaults(prefs, storageVerdades, datos.preguntasVerdad);
+    final verdadesGuardadas = await loadListWithDefaults(
+      prefs,
+      storageVerdades,
+      datos.preguntasVerdad,
+    );
 
-    final pruebasGuardadas =
-        await loadListWithDefaults(prefs, storagePruebas, datos.pruebas);
+    final pruebasGuardadas = await loadListWithDefaults(
+      prefs,
+      storagePruebas,
+      datos.pruebas,
+    );
+
+    final bolsaVerdades = await NoRepeatBag.load('prueba_verdad_verdades');
+    final bolsaPruebas = await NoRepeatBag.load('prueba_verdad_pruebas');
 
     if (!mounted) return;
+    _bolsaVerdades = bolsaVerdades;
+    _bolsaPruebas = bolsaPruebas;
 
-    final barajaVerdades = List<String>.from(verdadesGuardadas)
-      ..shuffle(random);
+    final barajaVerdades = bolsaVerdades.drawPile(verdadesGuardadas);
 
-    final barajaPruebas = List<String>.from(pruebasGuardadas)..shuffle(random);
+    final barajaPruebas = bolsaPruebas.drawPile(pruebasGuardadas);
 
     setState(() {
       verdades = List<String>.from(verdadesGuardadas);
@@ -315,6 +330,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
     }
 
     final verdad = verdadesDisponibles.removeLast();
+    _bolsaVerdades?.markUsed(verdad);
 
     setState(() {
       tipoActual = 'VERDAD';
@@ -346,6 +362,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
     }
 
     final prueba = pruebasDisponibles.removeLast();
+    _bolsaPruebas?.markUsed(prueba);
 
     setState(() {
       tipoActual = 'PRUEBA';

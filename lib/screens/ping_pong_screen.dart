@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import '../data/ping_pong_data.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
@@ -21,12 +22,14 @@ class _PingPongScreenState extends State<PingPongScreen> {
   Timer? timer;
   bool juegoIniciado = false;
 
+  /// Preguntas que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsa;
+
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+    NoRepeatBag.load('ping_pong').then((bolsa) {
+      if (mounted) _bolsa = bolsa;
     });
   }
 
@@ -42,6 +45,7 @@ class _PingPongScreenState extends State<PingPongScreen> {
     setState(() {
       juegoIniciado = true;
       preguntaActual =
+          _bolsa?.pick(preguntasPingPong) ??
           preguntasPingPong[random.nextInt(preguntasPingPong.length)];
       tiempoRestante = 10;
     });
@@ -104,7 +108,6 @@ class _PingPongScreenState extends State<PingPongScreen> {
   }
 
   Widget buildTopBar({required bool compact}) {
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

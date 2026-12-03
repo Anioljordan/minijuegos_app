@@ -284,6 +284,10 @@ const Map<String, String> uiCaExact = {
   'MOTIVO DE LA VICTORIA': 'MOTIU DE LA VICTÒRIA',
   'REPETIR · MISMOS JUGADORES': 'REPETIR · MATEIXOS JUGADORS',
   'CAMBIAR JUGADORES': 'CANVIAR JUGADORS',
+  'REINICIAR CON OTROS JUGADORES': 'REINICIAR AMB ALTRES JUGADORS',
+  'CONTINUAR PARTIDA': 'CONTINUAR PARTIDA',
+  'Hay una partida a medias. ¿Qué quieres hacer?':
+      'Hi ha una partida a mitges. Què vols fer?',
   'Se perderá el progreso actual.': 'Es perdrà el progrés actual.',
   'Cancelar': 'Cancel·lar',
   'LEY ALEATORIA': 'LLEI ALEATÒRIA',
@@ -1024,6 +1028,10 @@ const Map<String, String> uiEnExact = {
   'MOTIVO DE LA VICTORIA': 'REASON FOR VICTORY',
   'REPETIR · MISMOS JUGADORES': 'REPLAY · SAME PLAYERS',
   'CAMBIAR JUGADORES': 'CHANGE PLAYERS',
+  'REINICIAR CON OTROS JUGADORES': 'RESTART WITH OTHER PLAYERS',
+  'CONTINUAR PARTIDA': 'CONTINUE GAME',
+  'Hay una partida a medias. ¿Qué quieres hacer?':
+      'There is an unfinished game. What do you want to do?',
   'Se perderá el progreso actual.': 'Current progress will be lost.',
   'Cancelar': 'Cancel',
   'LEY ALEATORIA': 'RANDOM LAW',

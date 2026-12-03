@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
+import '../core/game_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/i18n_text.dart';
 import '../widgets/cubo_dialog.dart';
@@ -34,10 +35,23 @@ class _AnimalesProfesionalesScreenState
   RangeValues _rangoAnimales = _todos;
   RangeValues _rangoProfesiones = _todos;
 
+  /// Animales y profesiones que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsaAnimales;
+  NoRepeatBag? _bolsaProfesiones;
+
   @override
   void initState() {
     super.initState();
     _cargarRangos();
+    _cargarBolsas();
+  }
+
+  Future<void> _cargarBolsas() async {
+    final animales = await NoRepeatBag.load('animales_prof_animales');
+    final profesiones = await NoRepeatBag.load('animales_prof_profesiones');
+    if (!mounted) return;
+    _bolsaAnimales = animales;
+    _bolsaProfesiones = profesiones;
   }
 
   Future<void> _cargarRangos() async {
@@ -76,6 +90,7 @@ class _AnimalesProfesionalesScreenState
   Map<String, String> _alAzar(
     List<Map<String, String>> lista,
     RangeValues rango,
+    NoRepeatBag? bolsa,
   ) {
     final candidatos = AnimalesProfesionalesData.entreNiveles(
       lista,
@@ -84,14 +99,20 @@ class _AnimalesProfesionalesScreenState
     );
     // Si un rango se quedara vacío, mejor sacar cualquiera que nada.
     final fuente = candidatos.isEmpty ? lista : candidatos;
-    return fuente[_random.nextInt(fuente.length)];
+    if (bolsa == null) return fuente[_random.nextInt(fuente.length)];
+    return bolsa.pick(fuente, idOf: (e) => e['nombre']!);
   }
 
   void _generarNuevo() {
-    final animal = _alAzar(AnimalesProfesionalesData.animales, _rangoAnimales);
+    final animal = _alAzar(
+      AnimalesProfesionalesData.animales,
+      _rangoAnimales,
+      _bolsaAnimales,
+    );
     final profesion = _alAzar(
       AnimalesProfesionalesData.profesiones,
       _rangoProfesiones,
+      _bolsaProfesiones,
     );
 
     setState(() {

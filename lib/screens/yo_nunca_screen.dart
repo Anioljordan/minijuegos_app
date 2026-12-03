@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_dialog.dart';
 import '../widgets/cubo_game_widgets.dart';
@@ -19,6 +20,9 @@ class YoNuncaScreen extends StatefulWidget {
 
 class _YoNuncaScreenState extends State<YoNuncaScreen> {
   final Random random = Random();
+
+  /// Contenido que ya ha salido en partidas recientes.
+  NoRepeatBag? _bolsa;
 
   final TextEditingController fraseController = TextEditingController();
 
@@ -131,7 +135,10 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
       legacyKeys: legacyKeys,
     );
 
+    final bolsa = await NoRepeatBag.load('yo_nunca');
+
     if (!mounted) return;
+    _bolsa = bolsa;
 
     final lista = List<String>.from(guardadas);
 
@@ -139,9 +146,10 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
     List<String> restantes = [];
 
     if (lista.isNotEmpty) {
-      restantes = List<String>.from(lista)..shuffle(random);
+      restantes = bolsa.drawPile(lista);
 
       actual = restantes.removeLast();
+      bolsa.markUsed(actual);
     }
 
     setState(() {
@@ -430,6 +438,7 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
     }
 
     final siguiente = preguntasRestantes.removeLast();
+    _bolsa?.markUsed(siguiente);
 
     setState(() {
       preguntaActual = siguiente;
