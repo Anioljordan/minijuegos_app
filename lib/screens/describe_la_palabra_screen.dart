@@ -6,6 +6,7 @@ import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../widgets/cubo_setup_widgets.dart';
+import '../widgets/cubo_dialog.dart';
 
 enum DescribeStep { setup, roundIntro, turn, roundFinished, gameFinished }
 
@@ -372,7 +373,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
   }
 
   Future<void> _loadMemory() async {
-    final saved = await LastPlayers.load(_memoryKey);
+    final saved = await LastPlayers.load();
     final bag = await NoRepeatBag.load(_memoryKey);
     if (!mounted) return;
     setState(() {
@@ -381,7 +382,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
     });
   }
 
-  void _saveLastPlayers() => LastPlayers.save(_memoryKey, allPlayers);
+  void _saveLastPlayers() => LastPlayers.save(allPlayers);
 
   @override
   void dispose() {
@@ -397,6 +398,23 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
     );
+  }
+
+  /// «Atrás» retrocede un paso: partida → configuración (con los mismos
+  /// jugadores y equipos, pidiendo confirmación) → paso anterior.
+  Future<void> _atras() async {
+    if (currentStep == DescribeStep.setup) {
+      if (_setupStep > 0) setState(() => _setupStep--);
+      return;
+    }
+    if (currentStep != DescribeStep.gameFinished &&
+        !await confirmarVolverAConfiguracion(context)) {
+      return;
+    }
+    if (!mounted) return;
+    timer?.cancel();
+    turnsPlayedInRound = 0;
+    setState(() => currentStep = DescribeStep.setup);
   }
 
   void resetAll() {
@@ -872,7 +890,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             Row(
               children: [
@@ -2287,7 +2305,10 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: currentStep == DescribeStep.setup && _setupStep == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.chill,
@@ -2345,6 +2366,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

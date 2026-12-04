@@ -97,7 +97,8 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Green flag'), findsOneWidget);
       expect(find.text('Red flag'), findsOneWidget);
-      expect(find.text('QUE NO MIRE EL JUGADOR 2'), findsOneWidget);
+      // Empieza el jugador 1 con la posición tapada (el ojo para verla).
+      expect(find.byIcon(Icons.visibility_rounded), findsWidgets);
     });
   });
 

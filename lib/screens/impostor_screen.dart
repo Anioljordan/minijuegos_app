@@ -66,7 +66,6 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   String selectedCategory = '';
   String selectedHint = '';
 
-  static const String _memoryKey = 'impostor';
 
   @override
   void initState() {
@@ -75,7 +74,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   }
 
   Future<void> _loadLastPlayers() async {
-    final saved = await LastPlayers.load(_memoryKey);
+    final saved = await LastPlayers.load();
     if (!mounted || saved.isEmpty || playerNames.isNotEmpty) return;
     setState(() {
       playerNames = List<String>.of(saved.take(maxPlayers));
@@ -85,7 +84,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     });
   }
 
-  void _saveLastPlayers() => LastPlayers.save(_memoryKey, playerNames);
+  void _saveLastPlayers() => LastPlayers.save(playerNames);
 
   @override
   void dispose() {
@@ -130,6 +129,24 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
       selectedCategory = '';
       selectedHint = '';
     });
+  }
+
+  /// «Atrás» retrocede un paso: partida → configuración → paso anterior de
+  /// la configuración → modos de juego → fuera.
+  void _atras() {
+    switch (currentStep) {
+      case ImpostorStep.modeSelection:
+        Navigator.pop(context);
+      case ImpostorStep.setup:
+        if (_setupStep > 0) {
+          setState(() => _setupStep--);
+        } else {
+          resetGame();
+        }
+      case ImpostorStep.passPhone:
+      case ImpostorStep.finished:
+        goToSetup(selectedMode!);
+    }
   }
 
   String _nextAutomaticPlayerName() {
@@ -583,7 +600,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             Row(
               children: [
@@ -1521,7 +1538,10 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: currentStep == ImpostorStep.modeSelection,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
 
       body: CuboGameBackground(
@@ -1576,6 +1596,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

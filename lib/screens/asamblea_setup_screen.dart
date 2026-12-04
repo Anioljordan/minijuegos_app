@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'asamblea_roles_screen.dart';
 import 'asamblea_board_screen.dart';
@@ -54,7 +55,6 @@ class AsambleaSetupScreen extends StatefulWidget {
 }
 
 class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
-  static const String lastPlayersKey = 'asamblea_last_players';
   static const String savedGameKey = 'asamblea_partida_guardada';
 
   static const int minPlayers = 5;
@@ -96,7 +96,15 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
   /// algo si hay una partida a medias: continuarla o reiniciar.
   Future<void> _showStartupDialogIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(savedGameKey) == null || !mounted) return;
+    final saved = prefs.getString(savedGameKey);
+    if (saved == null || !mounted) return;
+
+    // Si los jugadores han cambiado (p. ej. en otro juego), la partida
+    // guardada ya no sirve: se reinicia sin preguntar.
+    if (!_mismosJugadores(saved)) {
+      await prefs.remove(savedGameKey);
+      return;
+    }
 
     final continuar = await showCuboDialog<bool>(
       context: context,
@@ -126,6 +134,26 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     }
   }
 
+  bool _mismosJugadores(String saved) {
+    try {
+      final data = jsonDecode(saved) as Map<String, dynamic>;
+      final guardados = [
+        for (final p in data['players'] as List) (p as Map)['name'].toString(),
+      ];
+      final actuales = [for (final p in _players) p.name];
+      return guardados.length == actuales.length &&
+          guardados.toSet().containsAll(actuales);
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Al cambiar los jugadores, la partida a medias deja de valer.
+  Future<void> _descartarPartidaGuardada() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(savedGameKey);
+  }
+
   Future<void> _continueSavedGame() async {
     if (!mounted) return;
 
@@ -136,36 +164,19 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
   }
 
   Future<void> _loadLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(lastPlayersKey);
-
-    if (raw == null) {
-      setState(() {
-        _players.clear();
-      });
-      return;
-    }
-
-    final List<dynamic> names = jsonDecode(raw);
-
+    final names = await LastPlayers.load();
+    if (!mounted) return;
     setState(() {
-      _players.clear();
-      _players.addAll(
-        names.map((name) => AsambleaPlayer(name: name.toString())),
-      );
+      _players
+        ..clear()
+        ..addAll(
+          names.take(maxPlayers).map((name) => AsambleaPlayer(name: name)),
+        );
     });
   }
 
-  Future<void> _saveLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final names = _players.map((p) => p.name).toList();
-    await prefs.setString(lastPlayersKey, jsonEncode(names));
-  }
-
-  Future<void> _clearLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(lastPlayersKey);
-  }
+  Future<void> _saveLastPlayers() =>
+      LastPlayers.save(_players.map((p) => p.name).toList());
 
   String _nextAutomaticPlayerName() {
     int number = 1;
@@ -205,6 +216,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     });
 
     await _saveLastPlayers();
+    await _descartarPartidaGuardada();
   }
 
   Future<void> _removePlayer(int index) async {
@@ -212,11 +224,8 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
       _players.removeAt(index);
     });
 
-    if (_players.isEmpty) {
-      await _clearLastPlayers();
-    } else {
-      await _saveLastPlayers();
-    }
+    await _saveLastPlayers();
+    await _descartarPartidaGuardada();
   }
 
   bool _checkPlayersCount() {
@@ -299,6 +308,11 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     );
   }
 
+  /// «Atrás» vuelve al paso anterior de la configuración antes de salir.
+  void _atras() {
+    if (_setupStep > 0) setState(() => _setupStep--);
+  }
+
   Widget buildTopBar({required bool compact}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -308,7 +322,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             circleButton(
               compact: compact,
@@ -386,7 +400,10 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: _setupStep == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.chill,
@@ -428,6 +445,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

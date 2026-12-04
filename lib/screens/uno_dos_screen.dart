@@ -7,6 +7,7 @@ import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/uno_dos_data.dart';
 import '../core/default_lists.dart';
+import '../widgets/cubo_list_actions.dart';
 
 class UnoDosScreen extends StatefulWidget {
   const UnoDosScreen({super.key});
@@ -255,6 +256,22 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
     await guardarAcciones();
   }
 
+  /// Sustituye toda la lista (vacía u original) y empieza la baraja de nuevo.
+  Future<void> _reemplazarAcciones(List<String> nuevas) async {
+    setState(() {
+      acciones = nuevas;
+      accionesDisponibles = [];
+      accionesUsadas = [];
+      accionActual = '';
+    });
+    await guardarAcciones();
+  }
+
+  Future<void> vaciarLista() => _reemplazarAcciones([]);
+
+  Future<void> restaurarLista() =>
+      _reemplazarAcciones(originalList(unoDosAcciones));
+
   void siguienteAccion() {
     if (acciones.isEmpty) {
       mostrarMensaje('Añade acciones con el botón de editar.');
@@ -361,7 +378,7 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             CuboCircleButton(
               icon: Icons.question_mark_rounded,
@@ -935,6 +952,13 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
           ),
         ),
 
+        const SizedBox(height: 8),
+        CuboListActions(
+          compact: compact,
+          onVaciar: vaciarLista,
+          onRestaurar: restaurarLista,
+        ),
+
         SizedBox(height: compact ? 12 : 16),
 
         Row(
@@ -1128,7 +1152,10 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
       );
     }
 
-    return Scaffold(
+    return CuboBackScope(
+      canPop: !configurando,
+      onBack: volverAlJuego,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.fiesta,
@@ -1184,6 +1211,7 @@ class _UnoDosScreenState extends State<UnoDosScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

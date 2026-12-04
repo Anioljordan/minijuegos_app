@@ -9,21 +9,34 @@ void main() {
 
   group('LastPlayers', () {
     test('devuelve vacío si nunca se ha jugado', () async {
-      expect(await LastPlayers.load('impostor'), isEmpty);
+      expect(await LastPlayers.load(), isEmpty);
     });
 
-    test('recuerda los jugadores de cada juego por separado', () async {
-      await LastPlayers.save('impostor', ['Ana', 'Pau']);
-      await LastPlayers.save('describe', ['Marc']);
-
-      expect(await LastPlayers.load('impostor'), ['Ana', 'Pau']);
-      expect(await LastPlayers.load('describe'), ['Marc']);
+    test('los jugadores se comparten entre todos los juegos', () async {
+      await LastPlayers.save(['Ana', 'Pau', 'Marc', 'Laia', 'Jordi']);
+      expect(await LastPlayers.load(), ['Ana', 'Pau', 'Marc', 'Laia', 'Jordi']);
     });
 
-    test('guardar una lista vacía la olvida', () async {
-      await LastPlayers.save('impostor', ['Ana']);
-      await LastPlayers.save('impostor', []);
-      expect(await LastPlayers.load('impostor'), isEmpty);
+    test('guardar una lista vacía la deja vacía', () async {
+      await LastPlayers.save(['Ana']);
+      await LastPlayers.save([]);
+      expect(await LastPlayers.load(), isEmpty);
+    });
+
+    test('recupera los jugadores guardados con el sistema antiguo', () async {
+      SharedPreferences.setMockInitialValues({
+        'asamblea_last_players': '["Ana","Pau"]',
+      });
+      expect(await LastPlayers.load(), ['Ana', 'Pau']);
+    });
+
+    test('clear borra también lo antiguo', () async {
+      SharedPreferences.setMockInitialValues({
+        'asamblea_last_players': '["Ana"]',
+        'ultimos_jugadores': <String>['Pau'],
+      });
+      await LastPlayers.clear();
+      expect(await LastPlayers.load(), isEmpty);
     });
   });
 

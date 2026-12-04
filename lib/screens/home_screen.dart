@@ -7,6 +7,7 @@ import 'chill_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/app_settings_button.dart';
 import '../core/app_settings.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/mood_physics.dart';
 import '../core/cubo_ui.dart';
@@ -533,7 +534,7 @@ class _HomeScreenState extends State<HomeScreen>
     await prefs.remove('yo_nunca_mix_restantes');
     await prefs.remove('yo_nunca_mix_actual');
 
-    await prefs.remove('asamblea_last_players');
+    await LastPlayers.clear();
     await prefs.remove('asamblea_partida_guardada');
 
     await prefs.remove('escalas_guardadas');

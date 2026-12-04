@@ -7,6 +7,7 @@ import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/piccolo_data.dart';
 import '../core/default_lists.dart';
+import '../widgets/cubo_list_actions.dart';
 
 class PiccoloScreen extends StatefulWidget {
   const PiccoloScreen({super.key});
@@ -251,6 +252,22 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
     await guardarFrases();
   }
 
+  /// Sustituye toda la lista (vacía u original) y empieza la baraja de nuevo.
+  Future<void> _reemplazarFrases(List<String> nuevas) async {
+    setState(() {
+      frases = nuevas;
+      frasesDisponibles = [];
+      frasesUsadas = [];
+      fraseActualBase = '';
+      fraseActual = '';
+    });
+    await guardarFrases();
+  }
+
+  Future<void> vaciarLista() => _reemplazarFrases([]);
+
+  Future<void> restaurarLista() => _reemplazarFrases(originalList(piccoloFrases));
+
   void siguienteFrase() {
     if (frases.isEmpty) {
       mostrarMensaje('Añade frases con el botón de editar.');
@@ -369,7 +386,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
 
             CuboCircleButton(
@@ -945,6 +962,13 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
           ),
         ),
 
+        const SizedBox(height: 8),
+        CuboListActions(
+          compact: compact,
+          onVaciar: vaciarLista,
+          onRestaurar: restaurarLista,
+        ),
+
         SizedBox(height: compact ? 12 : 16),
 
         Row(
@@ -1127,7 +1151,10 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
       );
     }
 
-    return Scaffold(
+    return CuboBackScope(
+      canPop: !configurando,
+      onBack: volverAlJuego,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.fiesta,
@@ -1183,6 +1210,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

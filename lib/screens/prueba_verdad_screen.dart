@@ -7,6 +7,7 @@ import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/prueba_verdad_data.dart' as datos;
 import '../core/default_lists.dart';
+import '../widgets/cubo_list_actions.dart';
 
 class PruebaVerdadScreen extends StatefulWidget {
   const PruebaVerdadScreen({super.key});
@@ -309,6 +310,41 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
     }
   }
 
+  /// Sustituye la lista que se está editando (verdades o pruebas) por una
+  /// vacía o por la original, y empieza esa baraja de nuevo.
+  Future<void> _reemplazarLista(List<String> nuevas) async {
+    final esVerdad = tipoEditor == 'VERDAD';
+    setState(() {
+      if (esVerdad) {
+        verdades = nuevas;
+        verdadesDisponibles = [];
+        verdadesUsadas = [];
+      } else {
+        pruebas = nuevas;
+        pruebasDisponibles = [];
+        pruebasUsadas = [];
+      }
+      if (tipoActual == tipoEditor) {
+        cartaActualBase = '';
+        tipoActual = '';
+        textoActual = 'Elige Prueba o Verdad';
+      }
+    });
+    if (esVerdad) {
+      await guardarVerdades();
+    } else {
+      await guardarPruebas();
+    }
+  }
+
+  Future<void> vaciarLista() => _reemplazarLista([]);
+
+  Future<void> restaurarLista() => _reemplazarLista(
+    originalList(
+      tipoEditor == 'VERDAD' ? datos.preguntasVerdad : datos.pruebas,
+    ),
+  );
+
   void sacarVerdad() {
     if (verdades.isEmpty) {
       mostrarMensaje('Añade verdades desde el botón de editar.');
@@ -443,7 +479,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             CuboCircleButton(
               icon: Icons.question_mark_rounded,
@@ -1048,6 +1084,13 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
           ),
         ),
 
+        const SizedBox(height: 8),
+        CuboListActions(
+          compact: compact,
+          onVaciar: vaciarLista,
+          onRestaurar: restaurarLista,
+        ),
+
         SizedBox(height: compact ? 12 : 16),
 
         Row(
@@ -1230,7 +1273,10 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
       );
     }
 
-    return Scaffold(
+    return CuboBackScope(
+      canPop: !configurando,
+      onBack: volverAlJuego,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.fiesta,
@@ -1286,6 +1332,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'game_memory.dart';
 
 class AppSettings extends ChangeNotifier {
   AppSettings._();
@@ -158,7 +159,7 @@ class AppSettings extends ChangeNotifier {
     await prefs.remove('yo_nunca_mix_restantes');
     await prefs.remove('yo_nunca_mix_actual');
 
-    await prefs.remove('asamblea_last_players');
+    await LastPlayers.clear();
     await prefs.remove('asamblea_partida_guardada');
 
     await prefs.remove('escalas_guardadas');

@@ -931,7 +931,7 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             _botonNormas(compact),
           ],
@@ -1094,6 +1094,15 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
       maquinaPensando = false;
       enPartida = true;
     });
+  }
+
+  /// «Atrás» retrocede un paso: partida → configuración → paso anterior.
+  void _atras() {
+    if (enPartida) {
+      volverAConfiguracion();
+    } else if (pasoConfig > 0) {
+      setState(() => pasoConfig--);
+    }
   }
 
   void volverAConfiguracion() {
@@ -1401,7 +1410,10 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
     return AnimatedBuilder(
       animation: AppSettings.instance,
       builder: (context, _) {
-        return Scaffold(
+        return CuboBackScope(
+      canPop: !enPartida && pasoConfig == 0,
+      onBack: _atras,
+      child: Scaffold(
           backgroundColor: CuboColors.blue,
           body: CuboGameBackground(
             accent: CuboColors.chill,
@@ -1434,7 +1446,8 @@ class _CuatroEnRayaScreenState extends State<CuatroEnRayaScreen> {
               ),
             ),
           ),
-        );
+        ),
+    );
       },
     );
   }

@@ -196,11 +196,6 @@ class _SecretCover extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        const CuboStatusChip(
-                          'TARJETA SECRETA',
-                          icon: Icons.visibility_off_rounded,
-                        ),
-                        const SizedBox(height: 12),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -230,16 +225,6 @@ class _SecretCover extends StatelessWidget {
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'sube para revelar · baja para ocultar',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: CuboColors.whiteA(0.66),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -360,17 +345,6 @@ class CuboSecretFace extends StatelessWidget {
           ),
         ],
         if (extra != null) ...[const SizedBox(height: 14), extra!],
-        const SizedBox(height: 16),
-        Text(
-          'Baja la tarjeta para ocultarlo antes de pasar el móvil.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: CuboColors.whiteA(0.55),
-            fontSize: 12.5,
-            height: 1.25,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
       ],
     );
   }

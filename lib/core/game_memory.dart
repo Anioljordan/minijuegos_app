@@ -1,27 +1,56 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Recuerda los jugadores de la última partida de cada juego, para que al
-/// volver a entrar ya estén puestos sin preguntar.
+/// Recuerda los jugadores de la última partida, compartidos entre todos los
+/// juegos: si juegas al Impostor con 5 personas y cambias a La Asamblea, ya
+/// salen esas 5 sin preguntar.
 class LastPlayers {
   LastPlayers._();
 
-  static String _key(String game) => 'ultimos_jugadores_$game';
+  static const String storageKey = 'ultimos_jugadores';
 
-  static Future<List<String>> load(String game) async {
+  /// Dónde se guardaban antes (uno por juego). Solo se leen si aún no hay
+  /// lista compartida.
+  static const List<String> _legacyKeys = [
+    'ultimos_jugadores_impostor',
+    'ultimos_jugadores_describe_la_palabra',
+    'ultimos_jugadores_memoria_fotografica',
+  ];
+  static const String _legacyAsambleaKey = 'asamblea_last_players';
+
+  static Future<List<String>> load() async {
     final prefs = await SharedPreferences.getInstance();
-    return List<String>.unmodifiable(
-      prefs.getStringList(_key(game)) ?? const <String>[],
-    );
+    final shared = prefs.getStringList(storageKey);
+    if (shared != null) return List<String>.unmodifiable(shared);
+    return List<String>.unmodifiable(_legacy(prefs));
   }
 
-  static Future<void> save(String game, List<String> names) async {
+  static List<String> _legacy(SharedPreferences prefs) {
+    for (final key in _legacyKeys) {
+      final names = prefs.getStringList(key);
+      if (names != null && names.isNotEmpty) return names;
+    }
+    final asamblea = prefs.getString(_legacyAsambleaKey);
+    if (asamblea == null) return const [];
+    try {
+      return [for (final n in jsonDecode(asamblea) as List) n.toString()];
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  static Future<void> save(List<String> names) async {
     final prefs = await SharedPreferences.getInstance();
-    if (names.isEmpty) {
-      await prefs.remove(_key(game));
-    } else {
-      await prefs.setStringList(_key(game), List<String>.of(names));
+    await prefs.setStringList(storageKey, List<String>.of(names));
+  }
+
+  static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(storageKey);
+    for (final key in [..._legacyKeys, _legacyAsambleaKey]) {
+      await prefs.remove(key);
     }
   }
 }
