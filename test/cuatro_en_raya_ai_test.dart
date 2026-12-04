@@ -102,4 +102,56 @@ void main() {
     ai.chooseColumn(_empty(), me: _machine, rival: _human);
     expect(sw.elapsedMilliseconds, lessThan(1500));
   });
+
+  group('dificultad', () {
+    test('difícil es la máquina de siempre, sin jugadas al azar', () {
+      expect(CuatroEnRayaDificultad.dificil.depth, 7);
+      expect(CuatroEnRayaDificultad.dificil.randomMoveChance, 0);
+    });
+
+    test('cuanto más fácil, menos mira y más falla', () {
+      final [facil, normal, dificil] = CuatroEnRayaDificultad.values;
+      expect(facil.depth, lessThan(normal.depth));
+      expect(normal.depth, lessThan(dificil.depth));
+      expect(facil.randomMoveChance, greaterThan(normal.randomMoveChance));
+      expect(normal.randomMoveChance, greaterThan(dificil.randomMoveChance));
+    });
+
+    test('fácil a veces no aprovecha una victoria clara', () {
+      final board = _empty();
+      for (final c in [0, 1, 2]) {
+        _drop(board, c, _machine);
+      }
+      for (final c in [0, 1, 2]) {
+        _drop(board, c, _human);
+      }
+      final easy = CuatroEnRayaAi.forDifficulty(
+        CuatroEnRayaDificultad.facil,
+        random: math.Random(7),
+      );
+      final picks = {
+        for (var i = 0; i < 60; i++)
+          easy.chooseColumn(board, me: _machine, rival: _human),
+      };
+      expect(picks, contains(3));
+      expect(picks.length, greaterThan(1));
+    });
+
+    test('las jugadas al azar siempre van a columnas con hueco', () {
+      final board = _empty();
+      for (var i = 0; i < 6; i++) {
+        _drop(board, 0, i.isEven ? _human : _machine);
+        _drop(board, 6, i.isEven ? _machine : _human);
+      }
+      final easy = CuatroEnRayaAi(
+        depth: 1,
+        randomMoveChance: 1,
+        random: math.Random(3),
+      );
+      for (var i = 0; i < 40; i++) {
+        final col = easy.chooseColumn(board, me: _machine, rival: _human);
+        expect(col, inInclusiveRange(1, 5));
+      }
+    });
+  });
 }

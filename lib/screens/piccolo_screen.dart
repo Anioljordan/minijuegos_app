@@ -2,10 +2,12 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/piccolo_data.dart';
 import '../core/default_lists.dart';
+import '../widgets/cubo_list_actions.dart';
 
 class PiccoloScreen extends StatefulWidget {
   const PiccoloScreen({super.key});
@@ -24,6 +26,9 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
   List<String> frases = [];
   List<String> frasesDisponibles = [];
   List<String> frasesUsadas = [];
+
+  /// Frases que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsa;
 
   String fraseActualBase = '';
   String fraseActual = '';
@@ -65,14 +70,19 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
   Future<void> cargarFrases() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final guardadas =
-        await loadListWithDefaults(prefs, storageKey, piccoloFrases);
+    final guardadas = await loadListWithDefaults(
+      prefs,
+      storageKey,
+      piccoloFrases,
+    );
+    final bolsa = await NoRepeatBag.load('senala');
 
     if (!mounted) return;
+    _bolsa = bolsa;
 
     final lista = List<String>.from(guardadas);
 
-    final baraja = List<String>.from(lista)..shuffle(random);
+    final baraja = bolsa.drawPile(lista);
 
     String actualBase = '';
     String actual = '';
@@ -80,6 +90,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
     if (baraja.isNotEmpty) {
       actualBase = baraja.removeLast();
       actual = actualBase;
+      bolsa.markUsed(actualBase);
     }
 
     setState(() {
@@ -241,6 +252,22 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
     await guardarFrases();
   }
 
+  /// Sustituye toda la lista (vacía u original) y empieza la baraja de nuevo.
+  Future<void> _reemplazarFrases(List<String> nuevas) async {
+    setState(() {
+      frases = nuevas;
+      frasesDisponibles = [];
+      frasesUsadas = [];
+      fraseActualBase = '';
+      fraseActual = '';
+    });
+    await guardarFrases();
+  }
+
+  Future<void> vaciarLista() => _reemplazarFrases([]);
+
+  Future<void> restaurarLista() => _reemplazarFrases(originalList(piccoloFrases));
+
   void siguienteFrase() {
     if (frases.isEmpty) {
       mostrarMensaje('Añade frases con el botón de editar.');
@@ -270,6 +297,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
     }
 
     final base = frasesDisponibles.removeLast();
+    _bolsa?.markUsed(base);
 
     setState(() {
       fraseActualBase = base;
@@ -341,7 +369,10 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
     if (!configurando) {
       return CuboGameHeader(
         onRules: mostrarNormas,
-        status: CuboStatusChip('señala al más probable', dot: CuboColors.fiesta),
+        status: CuboStatusChip(
+          'señala al más probable',
+          dot: CuboColors.fiesta,
+        ),
       );
     }
 
@@ -355,7 +386,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
 
             CuboCircleButton(
@@ -451,7 +482,8 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
                   rulesItem(
                     icon: Icons.groups_rounded,
                     title: 'El más señalado',
-                    text: 'La persona con más votos suma un punto. Al final gana quien tenga menos.',
+                    text:
+                        'La persona con más votos suma un punto. Al final gana quien tenga menos.',
                   ),
 
                   const SizedBox(height: 8),
@@ -930,6 +962,13 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
           ),
         ),
 
+        const SizedBox(height: 8),
+        CuboListActions(
+          compact: compact,
+          onVaciar: vaciarLista,
+          onRestaurar: restaurarLista,
+        ),
+
         SizedBox(height: compact ? 12 : 16),
 
         Row(
@@ -1112,7 +1151,10 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
       );
     }
 
-    return Scaffold(
+    return CuboBackScope(
+      canPop: !configurando,
+      onBack: volverAlJuego,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.fiesta,
@@ -1168,6 +1210,7 @@ class _PiccoloScreenState extends State<PiccoloScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

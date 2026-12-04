@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../widgets/cubo_setup_widgets.dart';
+import '../widgets/cubo_dialog.dart';
 
 enum DescribeStep { setup, roundIntro, turn, roundFinished, gameFinished }
 
@@ -359,14 +361,28 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
   String currentWord = '';
   bool turnRunning = false;
 
+  static const String _memoryKey = 'describe_la_palabra';
+
+  /// Palabras de la app que ya han salido en partidas recientes.
+  NoRepeatBag? _wordsBag;
+
   @override
   void initState() {
     super.initState();
+    _loadMemory();
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+  Future<void> _loadMemory() async {
+    final saved = await LastPlayers.load();
+    final bag = await NoRepeatBag.load(_memoryKey);
+    if (!mounted) return;
+    setState(() {
+      _wordsBag = bag;
+      if (allPlayers.isEmpty) allPlayers.addAll(saved.take(maxPlayers));
     });
   }
+
+  void _saveLastPlayers() => LastPlayers.save(allPlayers);
 
   @override
   void dispose() {
@@ -382,6 +398,23 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
     );
+  }
+
+  /// «Atrás» retrocede un paso: partida → configuración (con los mismos
+  /// jugadores y equipos, pidiendo confirmación) → paso anterior.
+  Future<void> _atras() async {
+    if (currentStep == DescribeStep.setup) {
+      if (_setupStep > 0) setState(() => _setupStep--);
+      return;
+    }
+    if (currentStep != DescribeStep.gameFinished &&
+        !await confirmarVolverAConfiguracion(context)) {
+      return;
+    }
+    if (!mounted) return;
+    timer?.cancel();
+    turnsPlayedInRound = 0;
+    setState(() => currentStep = DescribeStep.setup);
   }
 
   void resetAll() {
@@ -496,6 +529,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
       // Los equipos anteriores ya no coinciden con los jugadores.
       teams.clear();
     });
+    _saveLastPlayers();
   }
 
   void removePlayer(int index) {
@@ -507,6 +541,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
       // Al cambiar la lista, se deben crear los equipos otra vez.
       teams.clear();
     });
+    _saveLastPlayers();
   }
 
   void createEmptyTeams() {
@@ -598,8 +633,14 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
 
   List<String> getPreparedWords() {
     if (wordsSource == WordsSource.app) {
-      final words = List<String>.from(appWords)..shuffle();
-      return words.take(min(40, words.length)).toList();
+      // Primero las palabras que no han salido en partidas recientes.
+      final bag = _wordsBag;
+      final words = bag == null
+          ? (List<String>.from(appWords)..shuffle(_random))
+          : bag.deck(appWords);
+      final chosen = words.take(min(40, words.length)).toList();
+      bag?.markAllUsed(chosen);
+      return chosen;
     }
 
     final words =
@@ -841,7 +882,6 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
     bool showReset = false,
     bool showIllustration = false,
   }) {
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -850,7 +890,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             Row(
               children: [
@@ -2265,7 +2305,10 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: currentStep == DescribeStep.setup && _setupStep == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.chill,
@@ -2323,6 +2366,7 @@ class _DescribeLaPalabraScreenState extends State<DescribeLaPalabraScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

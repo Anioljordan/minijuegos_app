@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CADDF8"/></linearGradient>
+<linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B7D0F5"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EE08A"/><stop offset="1" stop-color="#3E9E48"/></linearGradient>
+</defs>
+<ellipse cx="96" cy="180" rx="56" ry="8" fill="#0D2A66" opacity="0.28"/>
+<path d="M62 120 L16 146 L30 116 L12 102 L60 106 Z" fill="url(#wing)" stroke="#9DBDEB" stroke-width="2" stroke-linejoin="round"/>
+<path d="M50 112 Q68 74 118 80 Q146 84 152 66 Q170 74 166 94 Q158 132 108 140 Q68 144 50 112 Z" fill="url(#body)"/>
+<path d="M66 124 Q96 136 132 124" stroke="#B7D0F5" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="150" cy="66" r="21" fill="url(#body)"/>
+<path d="M168 60 L190 68 L168 75 Z" fill="#FFB347" stroke="#E08A1E" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="155" cy="61" r="4" fill="#10306F"/>
+<circle cx="156.4" cy="59.6" r="1.4" fill="#FFFFFF"/>
+<ellipse cx="146" cy="74" rx="5" ry="3" fill="#FFB8C8" opacity="0.7"/>
+<path d="M82 96 Q72 42 116 16 Q110 50 130 62 Q124 92 82 96 Z" fill="url(#wing)" stroke="#9DBDEB" stroke-width="2" stroke-linejoin="round"/>
+<path d="M94 84 Q98 58 112 38" stroke="#9DBDEB" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M106 86 Q112 68 122 58" stroke="#9DBDEB" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M88 30 Q96 22 104 24" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M186 70 Q184 96 164 114" stroke="#2F7A35" stroke-width="4" fill="none" stroke-linecap="round"/>
+<ellipse cx="186" cy="86" rx="10" ry="5" fill="url(#leaf)" transform="rotate(-70 186 86)"/>
+<ellipse cx="174" cy="96" rx="10" ry="5" fill="url(#leaf)" transform="rotate(20 174 96)"/>
+<ellipse cx="180" cy="106" rx="10" ry="5" fill="url(#leaf)" transform="rotate(-40 180 106)"/>
+<ellipse cx="164" cy="112" rx="9" ry="4.5" fill="url(#leaf)" transform="rotate(40 164 112)"/>
+<circle cx="170" cy="118" r="4" fill="#6B4BA8"/>
+</svg>

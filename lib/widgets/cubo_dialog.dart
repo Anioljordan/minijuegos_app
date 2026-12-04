@@ -395,3 +395,31 @@ class _CuboChoiceChip extends StatelessWidget {
     );
   }
 }
+
+/// Pregunta antes de abandonar una partida en marcha para volver a la
+/// configuración. Devuelve true si el jugador confirma.
+Future<bool> confirmarVolverAConfiguracion(BuildContext context) async {
+  final volver = await showCuboDialog<bool>(
+    context: context,
+    builder: (dialogContext) => CuboDialogFrame(
+      icon: Icons.arrow_back_rounded,
+      title: 'volver',
+      children: [
+        const CuboDialogNote(
+          'Volverás a la configuración y se perderá la partida actual.',
+        ),
+        CuboDialogButton(
+          label: 'VOLVER A LA CONFIGURACIÓN',
+          color: CuboColors.alert,
+          onTap: () => Navigator.pop(dialogContext, true),
+        ),
+        CuboDialogButton(
+          label: 'SEGUIR JUGANDO',
+          primary: false,
+          onTap: () => Navigator.pop(dialogContext, false),
+        ),
+      ],
+    ),
+  );
+  return volver ?? false;
+}

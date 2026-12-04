@@ -2,10 +2,12 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../data/prueba_verdad_data.dart' as datos;
 import '../core/default_lists.dart';
+import '../widgets/cubo_list_actions.dart';
 
 class PruebaVerdadScreen extends StatefulWidget {
   const PruebaVerdadScreen({super.key});
@@ -16,6 +18,10 @@ class PruebaVerdadScreen extends StatefulWidget {
 
 class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
   final Random random = Random();
+
+  /// Verdades y pruebas que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsaVerdades;
+  NoRepeatBag? _bolsaPruebas;
 
   static const String storageVerdades = 'prueba_verdad_verdades_personalizadas';
 
@@ -85,18 +91,28 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
   Future<void> cargarDatos() async {
     final prefs = await SharedPreferences.getInstance();
 
-    final verdadesGuardadas =
-        await loadListWithDefaults(prefs, storageVerdades, datos.preguntasVerdad);
+    final verdadesGuardadas = await loadListWithDefaults(
+      prefs,
+      storageVerdades,
+      datos.preguntasVerdad,
+    );
 
-    final pruebasGuardadas =
-        await loadListWithDefaults(prefs, storagePruebas, datos.pruebas);
+    final pruebasGuardadas = await loadListWithDefaults(
+      prefs,
+      storagePruebas,
+      datos.pruebas,
+    );
+
+    final bolsaVerdades = await NoRepeatBag.load('prueba_verdad_verdades');
+    final bolsaPruebas = await NoRepeatBag.load('prueba_verdad_pruebas');
 
     if (!mounted) return;
+    _bolsaVerdades = bolsaVerdades;
+    _bolsaPruebas = bolsaPruebas;
 
-    final barajaVerdades = List<String>.from(verdadesGuardadas)
-      ..shuffle(random);
+    final barajaVerdades = bolsaVerdades.drawPile(verdadesGuardadas);
 
-    final barajaPruebas = List<String>.from(pruebasGuardadas)..shuffle(random);
+    final barajaPruebas = bolsaPruebas.drawPile(pruebasGuardadas);
 
     setState(() {
       verdades = List<String>.from(verdadesGuardadas);
@@ -294,6 +310,41 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
     }
   }
 
+  /// Sustituye la lista que se está editando (verdades o pruebas) por una
+  /// vacía o por la original, y empieza esa baraja de nuevo.
+  Future<void> _reemplazarLista(List<String> nuevas) async {
+    final esVerdad = tipoEditor == 'VERDAD';
+    setState(() {
+      if (esVerdad) {
+        verdades = nuevas;
+        verdadesDisponibles = [];
+        verdadesUsadas = [];
+      } else {
+        pruebas = nuevas;
+        pruebasDisponibles = [];
+        pruebasUsadas = [];
+      }
+      if (tipoActual == tipoEditor) {
+        cartaActualBase = '';
+        tipoActual = '';
+        textoActual = 'Elige Prueba o Verdad';
+      }
+    });
+    if (esVerdad) {
+      await guardarVerdades();
+    } else {
+      await guardarPruebas();
+    }
+  }
+
+  Future<void> vaciarLista() => _reemplazarLista([]);
+
+  Future<void> restaurarLista() => _reemplazarLista(
+    originalList(
+      tipoEditor == 'VERDAD' ? datos.preguntasVerdad : datos.pruebas,
+    ),
+  );
+
   void sacarVerdad() {
     if (verdades.isEmpty) {
       mostrarMensaje('Añade verdades desde el botón de editar.');
@@ -315,6 +366,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
     }
 
     final verdad = verdadesDisponibles.removeLast();
+    _bolsaVerdades?.markUsed(verdad);
 
     setState(() {
       tipoActual = 'VERDAD';
@@ -346,6 +398,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
     }
 
     final prueba = pruebasDisponibles.removeLast();
+    _bolsaPruebas?.markUsed(prueba);
 
     setState(() {
       tipoActual = 'PRUEBA';
@@ -426,7 +479,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             CuboCircleButton(
               icon: Icons.question_mark_rounded,
@@ -1031,6 +1084,13 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
           ),
         ),
 
+        const SizedBox(height: 8),
+        CuboListActions(
+          compact: compact,
+          onVaciar: vaciarLista,
+          onRestaurar: restaurarLista,
+        ),
+
         SizedBox(height: compact ? 12 : 16),
 
         Row(
@@ -1213,7 +1273,10 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
       );
     }
 
-    return Scaffold(
+    return CuboBackScope(
+      canPop: !configurando,
+      onBack: volverAlJuego,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.fiesta,
@@ -1269,6 +1332,7 @@ class _PruebaVerdadScreenState extends State<PruebaVerdadScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -80,21 +80,27 @@ const Map<String, String> uiCaExact = {
   'normas': 'normes',
   'animales profesionales': 'animals professionals',
   'ANIMALES PROFESIONALES': 'ANIMALS PROFESSIONALS',
-  'Pulsa generar para sacar un animal y una profesión aleatorios.': 'Prem generar per obtenir un animal i una professió aleatoris.',
+  'Pulsa generar para sacar un animal y una profesión aleatorios.':
+      'Prem generar per obtenir un animal i una professió aleatoris.',
   'Haz la mímica': 'Fes la mímica',
   'Oculta la carta': 'Amaga la carta',
-  'Puedes ocultar el contenido para pasar el móvil sin enseñar la respuesta.': 'Pots amagar el contingut per passar el mòbil sense ensenyar la resposta.',
-  'Los demás tienen que adivinar el animal y la profesión.': 'La resta ha d’endevinar l’animal i la professió.',
+  'Puedes ocultar el contenido para pasar el móvil sin enseñar la respuesta.':
+      'Pots amagar el contingut per passar el mòbil sense ensenyar la resposta.',
+  'Los demás tienen que adivinar el animal y la profesión.':
+      'La resta ha d’endevinar l’animal i la professió.',
   'pulsa generar\npara empezar': 'prem generar\nper començar',
   'contenido\noculto': 'contingut\namagat',
-  'Pasa el móvil sin enseñar la combinación': 'Passa el mòbil sense ensenyar la combinació',
+  'Pasa el móvil sin enseñar la combinación':
+      'Passa el mòbil sense ensenyar la combinació',
   'haciendo de': 'fent de',
   'Animales Profesionales': 'Animals Professionals',
   'BCN Medianoche': 'BCN Mitjanit',
   'Por equipos': 'Per equips',
-  'Forma equipos y competid durante las rondas.': 'Formeu equips i competiu durant les rondes.',
+  'Forma equipos y competid durante las rondas.':
+      'Formeu equips i competiu durant les rondes.',
   'Yo Nunca Lobo': 'Jo Mai Llop',
-  'Un modo con identidades ocultas y sospechas.': 'Un mode amb identitats ocultes i sospites.',
+  'Un modo con identidades ocultas y sospechas.':
+      'Un mode amb identitats ocultes i sospites.',
   'yo nunca equipos': 'jo mai equips',
   'yo nunca lobo': 'jo mai llop',
   'YO NUNCA LOBO': 'JO MAI LLOP',
@@ -102,7 +108,6 @@ const Map<String, String> uiCaExact = {
   'IMPORTAR LISTA': 'IMPORTAR LLISTA',
   'LEY': 'LLEI',
   'PÁSALE EL MÓVIL A': 'PASSA-LI EL MÒBIL A',
-  'El color sale al pulsar Preparado': 'El color surt en prémer Preparat',
   'Preparado': 'Preparat',
   'Elegir presidente': 'Triar president',
   "LA NOCHE": "LA NIT",
@@ -115,21 +120,29 @@ const Map<String, String> uiCaExact = {
   "resultado final": "resultat final",
   "Se necesitan al menos 4 jugadores.": "Calen almenys 4 jugadors.",
   "Saca una carta": "Treu una carta",
-  "Pulsa la flecha para sacar un animal y una profesión al azar.": "Prem la fletxa per treure un animal i una professió a l'atzar.",
-  "Con el ojo ocultas la carta para pasar el móvil sin enseñar la respuesta.": "Amb l'ull amagues la carta per passar el mòbil sense ensenyar la resposta.",
-  "Pulsa la flecha para sacar la primera carta": "Prem la fletxa per treure la primera carta",
+  "Pulsa la flecha para sacar un animal y una profesión al azar.":
+      "Prem la fletxa per treure un animal i una professió a l'atzar.",
+  "Con el ojo ocultas la carta para pasar el móvil sin enseñar la respuesta.":
+      "Amb l'ull amagues la carta per passar el mòbil sense ensenyar la resposta.",
+  "Pulsa la flecha para sacar la primera carta":
+      "Prem la fletxa per treure la primera carta",
   'importar lista': 'importar llista',
   'QUÉ SE ENTREGA': 'QUÈ ES LLIURA',
   'Pega todas tus frases aquí. Pon una frase en cada línea. También puedes pegar listas numeradas: 1. ..., 2. ..., 3. ...':
       'Enganxa aquí totes les frases. Posa una frase a cada línia. També pots enganxar llistes numerades: 1. ..., 2. ..., 3. ...',
-  'También puedes pegar listas numeradas: 1. ..., 2. ..., 3. ...': 'També pots enganxar llistes numerades: 1. ..., 2. ..., 3. ...',
-  'Yo nunca he...\nYo nunca he...\nYo nunca he...': 'Jo mai he...\nJo mai he...\nJo mai he...',
+  'También puedes pegar listas numeradas: 1. ..., 2. ..., 3. ...':
+      'També pots enganxar llistes numerades: 1. ..., 2. ..., 3. ...',
+  'Yo nunca he...\nYo nunca he...\nYo nunca he...':
+      'Jo mai he...\nJo mai he...\nJo mai he...',
   'IMPORTAR FRASES': 'IMPORTAR FRASES',
   'Escribe una frase de Yo Nunca.': 'Escriu una frase de Jo Mai.',
-  'Añade frases con el botón de editar.': 'Afegeix frases amb el botó d’editar.',
+  'Añade frases con el botón de editar.':
+      'Afegeix frases amb el botó d’editar.',
   'Lee el Yo Nunca': 'Llegeix el Jo Mai',
-  'Una persona lee en voz alta la frase de “Yo nunca...”.': 'Una persona llegeix en veu alta la frase de «Jo mai...».',
-  'Pasad a la siguiente frase y seguid jugando. El clásico Yo Nunca de toda la vida.': 'Passeu a la frase següent i continueu jugant. El Jo Mai clàssic de sempre.',
+  'Una persona lee en voz alta la frase de “Yo nunca...”.':
+      'Una persona llegeix en veu alta la frase de «Jo mai...».',
+  'Pasad a la siguiente frase y seguid jugando. El clásico Yo Nunca de toda la vida.':
+      'Passeu a la frase següent i continueu jugant. El Jo Mai clàssic de sempre.',
   'Dos equipos': 'Dos equips',
   'Pasad el número': 'Passeu el número',
   'Adivinad quién': 'Endevineu qui',
@@ -138,7 +151,8 @@ const Map<String, String> uiCaExact = {
   'Despiertan los lobos': 'Es desperten els llops',
   'Los lobos matan': 'Els llops maten',
   'Descubre los lobos': 'Descobreix els llops',
-  'Todos despiertan. El narrador dice cuántos lobos había y la víctima intenta adivinar quiénes eran.': 'Tothom es desperta. El narrador diu quants llops hi havia i la víctima intenta endevinar qui eren.',
+  'Todos despiertan. El narrador dice cuántos lobos había y la víctima intenta adivinar quiénes eran.':
+      'Tothom es desperta. El narrador diu quants llops hi havia i la víctima intenta endevinar qui eren.',
   'Eliminar frase': 'Eliminar frase',
   'TUS FRASES': 'LES TEVES FRASES',
   'LISTA DE FRASES': 'LLISTA DE FRASES',
@@ -146,7 +160,8 @@ const Map<String, String> uiCaExact = {
   'Añade tus frases para empezar': 'Afegeix les teves frases per començar',
   'FRASES RESTANTES': 'FRASES RESTANTS',
   '¿Lo has hecho?': 'Ho has fet?',
-  'Quien lo haya hecho levanta la mano y, si quiere, cuenta la historia.': 'Qui ho hagi fet aixeca la mà i, si vol, explica la història.',
+  'Quien lo haya hecho levanta la mano y, si quiere, cuenta la historia.':
+      'Qui ho hagi fet aixeca la mà i, si vol, explica la història.',
   'Solo sabéis cuántos': 'Només sabeu quants',
   'Compra historias': 'Compra històries',
   'Nuevo narrador': 'Nou narrador',
@@ -161,7 +176,8 @@ const Map<String, String> uiCaExact = {
   'SIGUIENTE PREGUNTA': 'PREGUNTA SEGÜENT',
   'Empieza': 'Comença',
   'Responde rápido': 'Respon ràpid',
-  'Si duda, falla o tarda demasiado, PIERDE la ronda y suma un punto en contra.': 'Si dubta, falla o triga massa, PERD la ronda i suma un punt en contra.',
+  'Si duda, falla o tarda demasiado, PIERDE la ronda y suma un punto en contra.':
+      'Si dubta, falla o triga massa, PERD la ronda i suma un punt en contra.',
   'CARA O CRUZ': 'CARA O CREU',
   'Haz una pregunta': 'Fes una pregunta',
   'Pasa la moneda': 'Passa la moneda',
@@ -182,20 +198,25 @@ const Map<String, String> uiCaExact = {
   'la asamblea': 'l’assemblea',
   'ÚLTIMOS JUGADORES': 'ÚLTIMS JUGADORS',
   'EMPEZAR DESDE CERO': 'COMENÇAR DES DE ZERO',
-  'Últimos jugadores cargados para nueva partida': 'Últims jugadors carregats per a una partida nova',
-  'Empieza una partida nueva desde cero': 'Comença una partida nova des de zero',
-  'Jugadores de la última partida cargados': 'Jugadors de l’última partida carregats',
+  'Últimos jugadores cargados para nueva partida':
+      'Últims jugadors carregats per a una partida nova',
+  'Empieza una partida nueva desde cero':
+      'Comença una partida nova des de zero',
+  'Jugadores de la última partida cargados':
+      'Jugadors de l’última partida carregats',
   'Lista vaciada': 'Llista buidada',
   'Eliminar jugador': 'Eliminar jugador',
   'JUGADORES': 'JUGADORS',
   'AÑADIR JUGADOR': 'AFEGIR JUGADOR',
   'Nombre opcional': 'Nom opcional',
-  'Pulsa + sin escribir para añadir Jugador 1, Jugador 2…': 'Prem + sense escriure per afegir Jugador 1, Jugador 2…',
+  'Pulsa + sin escribir para añadir Jugador 1, Jugador 2…':
+      'Prem + sense escriure per afegir Jugador 1, Jugador 2…',
   'LISTA DE JUGADORES': 'LLISTA DE JUGADORS',
   'EMPEZAR PARTIDA': 'COMENÇAR PARTIDA',
   'Todavía no has añadido jugadores': 'Encara no has afegit jugadors',
   'Recrea el color': 'Recrea el color',
-  'Usa la ruleta para elegir el color que crees que era el original.': 'Fes servir la roda per triar el color que creus que era l’original.',
+  'Usa la ruleta para elegir el color que crees que era el original.':
+      'Fes servir la roda per triar el color que creus que era l’original.',
   'Rondas': 'Rondes',
   'Uno para todos': 'Un per a tothom',
   'Uno por jugador': 'Un per jugador',
@@ -203,8 +224,10 @@ const Map<String, String> uiCaExact = {
   'Color distinto': 'Color diferent',
   'Memoriza este color': 'Memoritza aquest color',
   'Memoriza tu color': 'Memoritza el teu color',
-  'Recrea el color que acabas de memorizar': 'Recrea el color que acabes de memoritzar',
-  'Toca para elegir · arrastra el punto para afinar': 'Toca per triar · arrossega el punt per afinar',
+  'Recrea el color que acabas de memorizar':
+      'Recrea el color que acabes de memoritzar',
+  'Toca para elegir · arrastra el punto para afinar':
+      'Toca per triar · arrossega el punt per afinar',
   'Resultado de la ronda': 'Resultat de la ronda',
   'Ronda': 'Ronda',
   'Siguiente ronda': 'Ronda següent',
@@ -220,9 +243,12 @@ const Map<String, String> uiCaExact = {
   'COLOR OBJETIVO': 'COLOR OBJECTIU',
   'Memoriza': 'Memoritza',
   'Modos': 'Modes',
-  'Cuanto más se parezca tu color al objetivo, más puntos ganas.': 'Com més s’assembli el teu color a l’objectiu, més punts guanyes.',
-  'Podéis jugar con el mismo color para todos o con un color distinto para cada jugador.': 'Podeu jugar amb el mateix color per a tothom o amb un color diferent per a cada jugador.',
-  'Cada jugador verá un color durante unos segundos. Cuando termine el tiempo aparecerá directamente la ruleta para recrearlo.': 'Cada jugador veurà un color durant uns segons. Quan s’acabi el temps apareixerà directament la roda per recrear-lo.',
+  'Cuanto más se parezca tu color al objetivo, más puntos ganas.':
+      'Com més s’assembli el teu color a l’objectiu, més punts guanyes.',
+  'Podéis jugar con el mismo color para todos o con un color distinto para cada jugador.':
+      'Podeu jugar amb el mateix color per a tothom o amb un color diferent per a cada jugador.',
+  'Cada jugador verá un color durante unos segundos. Cuando termine el tiempo aparecerá directamente la ruleta para recrearlo.':
+      'Cada jugador veurà un color durant uns segons. Quan s’acabi el temps apareixerà directament la roda per recrear-lo.',
   'salir': 'sortir',
   'CONTINUAR JUGANDO': 'CONTINUAR JUGANT',
   'REINICIAR PARTIDA': 'REINICIAR PARTIDA',
@@ -237,29 +263,65 @@ const Map<String, String> uiCaExact = {
   '¡Gana la Derecha!': 'Guanya la Dreta!',
   'Ocultar cartas': 'Amagar cartes',
   'Mostrar cartas': 'Mostrar cartes',
-  '2 de 2 seleccionadas · pulsa CONFIRMAR': '2 de 2 seleccionades · prem CONFIRMAR',
-  'Selecciona las 2 cartas que pasarán a la siguiente elección': 'Selecciona les 2 cartes que passaran a la següent elecció',
+  '2 de 2 seleccionadas · pulsa CONFIRMAR':
+      '2 de 2 seleccionades · prem CONFIRMAR',
+  'Selecciona las 2 cartas que pasarán a la siguiente elección':
+      'Selecciona les 2 cartes que passaran a la següent elecció',
   'Cartas ocultas para pasar el móvil': 'Cartes amagades per passar el mòbil',
   'Carta oculta': 'Carta amagada',
-  'Segunda elección: elige la ley a aprobar': 'Segona elecció: tria la llei que s’aprovarà',
+  'Segunda elección: elige la ley a aprobar':
+      'Segona elecció: tria la llei que s’aprovarà',
   'Pulsa una carta para aprobarla': 'Prem una carta per aprovar-la',
   '¡Gana la Izquierda!': 'Guanya l’Esquerra!',
   'Próximas 3 leyes': 'Pròximes 3 lleis',
-  'Memoriza las leyes y vuelve a ocultarlas si vas a pasar el móvil': 'Memoritza les lleis i torna-les a amagar si has de passar el mòbil',
+  'Memoriza las leyes y vuelve a ocultarlas si vas a pasar el móvil':
+      'Memoritza les lleis i torna-les a amagar si has de passar el mòbil',
   'izquierda': 'esquerra',
   'IZQUIERDA': 'ESQUERRA',
   'DERECHA': 'DRETA',
+  'DICTADOR': 'DICTADOR',
+  'es de': 'és de',
+  'es el': 'és el',
+  'era de': 'era de',
+  'era el': 'era el',
+  'gana la': 'guanya la',
+  'fin de la partida': 'fi de la partida',
+  'QUIÉN ERA QUIÉN': 'QUI ERA QUI',
+  'VACIAR LISTA': 'BUIDAR LLISTA',
+  'Aleatoria': 'Aleatòria',
+  'crea la tuya': 'crea la teva',
+  'Tu pista': 'La teva pista',
+  'Listo': 'Llest',
+  'Otra ronda': 'Una altra ronda',
+  'Cambiar escala': 'Canviar escala',
+  'Guardar escala': 'Desar escala',
+  'VOLVER A LA CONFIGURACIÓN': 'TORNAR A LA CONFIGURACIÓ',
+  'Volverás a la configuración y se perderá la partida actual.':
+      'Tornaràs a la configuració i es perdrà la partida actual.',
+  'RESTAURAR LISTA': 'RESTAURAR LLISTA',
+  'vaciar lista': 'buidar llista',
+  'restaurar lista': 'restaurar llista',
+  'VACIAR': 'BUIDAR',
+  'RESTAURAR': 'RESTAURAR',
+  'Se borrará toda la lista.': "S'esborrarà tota la llista.",
+  'Volverá la lista original de la app y se quitará lo que hayas añadido tú.':
+      "Tornarà la llista original de l'app i es traurà el que hi hagis afegit tu.",
   'FIN DE LA PARTIDA': 'FI DE LA PARTIDA',
   '¡GANA!': 'GUANYA!',
   'MOTIVO DE LA VICTORIA': 'MOTIU DE LA VICTÒRIA',
   'REPETIR · MISMOS JUGADORES': 'REPETIR · MATEIXOS JUGADORS',
   'CAMBIAR JUGADORES': 'CANVIAR JUGADORS',
+  'REINICIAR CON OTROS JUGADORES': 'REINICIAR AMB ALTRES JUGADORS',
+  'CONTINUAR PARTIDA': 'CONTINUAR PARTIDA',
+  'Hay una partida a medias. ¿Qué quieres hacer?':
+      'Hi ha una partida a mitges. Què vols fer?',
   'Se perderá el progreso actual.': 'Es perdrà el progrés actual.',
   'Cancelar': 'Cancel·lar',
   'LEY ALEATORIA': 'LLEI ALEATÒRIA',
   'SALIR AL MENÚ': 'SORTIR AL MENÚ',
   'CONFIRMAR': 'CONFIRMAR',
-  'Primera elección: selecciona 2 cartas': 'Primera elecció: selecciona 2 cartes',
+  'Primera elección: selecciona 2 cartas':
+      'Primera elecció: selecciona 2 cartes',
   'CONFIRMAR CARTAS': 'CONFIRMAR CARTES',
   'MARCADOR FINAL': 'MARCADOR FINAL',
   'MENÚ PRINCIPAL': 'MENÚ PRINCIPAL',
@@ -271,16 +333,23 @@ const Map<String, String> uiCaExact = {
   'SEÑALA AL MÁS PROBABLE': 'ASSENYALA EL MÉS PROBABLE',
   'Tus frases': 'Les teves frases',
   'Importar lista': 'Importar llista',
-  'Puedes pegar una lista completa con cientos de frases y añadirlas todas de golpe.': 'Pots enganxar una llista completa amb centenars de frases i afegir-les totes de cop.',
+  'Puedes pegar una lista completa con cientos de frases y añadirlas todas de golpe.':
+      'Pots enganxar una llista completa amb centenars de frases i afegir-les totes de cop.',
   'Lee la frase': 'Llegeix la frase',
   'Todos señalan': 'Tothom assenyala',
-  'Todos señalan a la persona que encaja mejor con la frase.': 'Tothom assenyala la persona que encaixa millor amb la frase.',
+  'Todos señalan a la persona que encaja mejor con la frase.':
+      'Tothom assenyala la persona que encaixa millor amb la frase.',
   'El más señalado': 'El més assenyalat',
-  'La persona con más votos suma un punto. Al final gana quien tenga menos.': 'La persona amb més vots suma un punt. Al final guanya qui en tingui menys.',
-  'Ej: ¿Quién acabaría antes en la cárcel?': 'Ex.: Qui acabaria abans a la presó?',
-  '¿Quién es más probable que...?\nSeñala a quien...\n¿Quién acabaría antes...?': 'Qui és més probable que...?\nAssenyala qui...\nQui acabaria abans...?',
-  'Añade una frase o importa una lista completa': 'Afegeix una frase o importa una llista completa',
-  'Pulsa el lápiz para crear o importar tu lista': 'Prem el llapis per crear o importar la teva llista',
+  'La persona con más votos suma un punto. Al final gana quien tenga menos.':
+      'La persona amb més vots suma un punt. Al final guanya qui en tingui menys.',
+  'Ej: ¿Quién acabaría antes en la cárcel?':
+      'Ex.: Qui acabaria abans a la presó?',
+  '¿Quién es más probable que...?\nSeñala a quien...\n¿Quién acabaría antes...?':
+      'Qui és més probable que...?\nAssenyala qui...\nQui acabaria abans...?',
+  'Añade una frase o importa una lista completa':
+      'Afegeix una frase o importa una llista completa',
+  'Pulsa el lápiz para crear o importar tu lista':
+      'Prem el llapis per crear o importar la teva llista',
   'Pulsa girar para empezar': 'Prem girar per començar',
   'la ruleta': 'la ruleta',
   'Cómo jugar': 'Com jugar',
@@ -289,36 +358,54 @@ const Map<String, String> uiCaExact = {
   'Prohibir palabra': 'Prohibir paraula',
   'OK': 'D’ACORD',
   'Frenando...': 'Frenant...',
-  'Añade jugadores antes de cambiar los impostores': 'Afegeix jugadors abans de canviar els impostors',
-  'ERES EL IMPOSTOR\n\nInvéntate un dato curioso falso, pero que parezca real.': 'ETS L’IMPOSTOR\n\nInventa una dada curiosa falsa, però que sembli real.',
+  'Añade jugadores antes de cambiar los impostores':
+      'Afegeix jugadors abans de canviar els impostors',
+  'ERES EL IMPOSTOR\n\nInvéntate un dato curioso falso, pero que parezca real.':
+      'ETS L’IMPOSTOR\n\nInventa una dada curiosa falsa, però que sembli real.',
   'juego del impostor': 'joc de l’impostor',
   'pasa el móvil': 'passa el mòbil',
   'Juego del impostor': 'Joc de l’impostor',
   'Elige modo': 'Tria mode',
-  'Indica jugadores, impostores y nombres antes de empezar.': 'Indica jugadors, impostors i noms abans de començar.',
+  'Indica jugadores, impostores y nombres antes de empezar.':
+      'Indica jugadors, impostors i noms abans de començar.',
   'Pasa el móvil': 'Passa el mòbil',
   'Palabra secreta': 'Paraula secreta',
-  'Todos reciben la misma palabra menos el impostor.': 'Tothom rep la mateixa paraula menys l’impostor.',
+  'Todos reciben la misma palabra menos el impostor.':
+      'Tothom rep la mateixa paraula menys l’impostor.',
   'Preguntas': 'Preguntes',
-  'Haced preguntas sin decir la palabra exacta.': 'Feu preguntes sense dir la paraula exacta.',
-  'Después votáis quién creéis que es el impostor.': 'Després voteu qui creieu que és l’impostor.',
+  'Haced preguntas sin decir la palabra exacta.':
+      'Feu preguntes sense dir la paraula exacta.',
+  'Después votáis quién creéis que es el impostor.':
+      'Després voteu qui creieu que és l’impostor.',
   'Todos comparten el mismo lugar.': 'Tothom comparteix el mateix lloc.',
-  'Cada jugador normal recibe un rol distinto.': 'Cada jugador normal rep un rol diferent.',
-  'El impostor no conoce ni el lugar ni el rol.': 'L’impostor no coneix ni el lloc ni el rol.',
-  'Descubrid quién responde de forma extraña.': 'Descobriu qui respon de manera estranya.',
+  'Cada jugador normal recibe un rol distinto.':
+      'Cada jugador normal rep un rol diferent.',
+  'El impostor no conoce ni el lugar ni el rol.':
+      'L’impostor no coneix ni el lloc ni el rol.',
+  'Descubrid quién responde de forma extraña.':
+      'Descobriu qui respon de manera estranya.',
   'Todos reciben una pregunta.': 'Tothom rep una pregunta.',
-  'Uno o varios reciben una parecida, pero diferente.': 'Un o més jugadors reben una pregunta semblant, però diferent.',
-  'Responded con naturalidad sin enseñar la pantalla.': 'Responeu amb naturalitat sense ensenyar la pantalla.',
-  'Encontrad quién parece estar contestando otra cosa.': 'Trobeu qui sembla que està responent una altra cosa.',
-  'Los jugadores normales reciben un dato curioso real.': 'Els jugadors normals reben una dada curiosa real.',
-  'El impostor inventa uno que parezca verdadero.': 'L’impostor n’inventa una que sembli veritable.',
-  'Todos tienen una palabra menos el impostor.': 'Tothom té una paraula menys l’impostor.',
+  'Uno o varios reciben una parecida, pero diferente.':
+      'Un o més jugadors reben una pregunta semblant, però diferent.',
+  'Responded con naturalidad sin enseñar la pantalla.':
+      'Responeu amb naturalitat sense ensenyar la pantalla.',
+  'Encontrad quién parece estar contestando otra cosa.':
+      'Trobeu qui sembla que està responent una altra cosa.',
+  'Los jugadores normales reciben un dato curioso real.':
+      'Els jugadors normals reben una dada curiosa real.',
+  'El impostor inventa uno que parezca verdadero.':
+      'L’impostor n’inventa una que sembli veritable.',
+  'Todos tienen una palabra menos el impostor.':
+      'Tothom té una paraula menys l’impostor.',
   'Con roles': 'Amb rols',
-  'Uno recibe una pregunta parecida, pero diferente.': 'Un jugador rep una pregunta semblant, però diferent.',
-  'Todos tienen un dato real menos el impostor.': 'Tothom té una dada real menys l’impostor.',
+  'Uno recibe una pregunta parecida, pero diferente.':
+      'Un jugador rep una pregunta semblant, però diferent.',
+  'Todos tienen un dato real menos el impostor.':
+      'Tothom té una dada real menys l’impostor.',
   'Pista para el impostor': 'Pista per a l’impostor',
   'TARJETA SECRETA': 'TARGETA SECRETA',
-  'sube para revelar · baja para ocultar': 'puja per revelar · baixa per amagar',
+  'sube para revelar · baja para ocultar':
+      'puja per revelar · baixa per amagar',
   'SIGUIENTE JUGADOR': 'JUGADOR SEGÜENT',
   'NUEVA PARTIDA': 'NOVA PARTIDA',
   'IMPOSTOR': 'IMPOSTOR',
@@ -340,23 +427,27 @@ const Map<String, String> uiCaExact = {
   'Tratos y robos': 'Tractes i robatoris',
   'Subasta final': 'Subhasta final',
   'Quién gana': 'Qui guanya',
-  'Gana el superviviente con mayor fortuna total: dinero restante + valor de los bienes adquiridos.': 'Guanya el supervivent amb més fortuna total: diners restants + valor dels béns adquirits.',
+  'Gana el superviviente con mayor fortuna total: dinero restante + valor de los bienes adquiridos.':
+      'Guanya el supervivent amb més fortuna total: diners restants + valor dels béns adquirits.',
   'la invitación': 'la invitació',
   'ACEPTAR INVITACIÓN': 'ACCEPTAR INVITACIÓ',
   'mis armas': 'les meves armes',
   'OBJETOS DEL CRIMEN': 'OBJECTES DEL CRIM',
   'Añade al menos un lugar.': 'Afegeix almenys un lloc.',
-  'Añade al menos un objeto del crimen.': 'Afegeix almenys un objecte del crim.',
+  'Añade al menos un objeto del crimen.':
+      'Afegeix almenys un objecte del crim.',
   'Armas guardadas.': 'Armes desades.',
   'personaliza la noche': 'personalitza la nit',
-  'Puedes usar el escenario original o añadir tus propios lugares y objetos del crimen.': 'Pots fer servir l’escenari original o afegir els teus propis llocs i objectes del crim.',
+  'Puedes usar el escenario original o añadir tus propios lugares y objetos del crimen.':
+      'Pots fer servir l’escenari original o afegir els teus propis llocs i objectes del crim.',
   'MIS ARMAS': 'LES MEVES ARMES',
   'COMENZAR REPARTO SECRETO': 'COMENÇAR REPARTIMENT SECRET',
   'reparto\nsecreto': 'repartiment\nsecret',
   'REPARTO DE ROLES': 'REPARTIMENT DE ROLS',
   'Sin objetivo': 'Sense objectiu',
   'Habitación': 'Habitació',
-  'Coge el móvil y toca la tarjeta para descubrir tu identidad.': 'Agafa el mòbil i toca la targeta per descobrir la teva identitat.',
+  'Coge el móvil y toca la tarjeta para descubrir tu identidad.':
+      'Agafa el mòbil i toca la targeta per descobrir la teva identitat.',
   'EMPEZAR LA NOCHE': 'COMENÇAR LA NIT',
   'estado de la noche': 'estat de la nit',
   'Confirma una misión en secreto.': 'Confirma una missió en secret.',
@@ -371,9 +462,11 @@ const Map<String, String> uiCaExact = {
   'SIGUIENTE LOTE': 'LOT SEGÜENT',
   'GANA LA HERENCIA': 'GUANYA L’HERÈNCIA',
   'eliminados': 'eliminats',
-  'Cumple tu misión sin testigos. Necesitas a tu objetivo, la habitación indicada y el objeto asignado.': 'Compleix la teva missió sense testimonis. Necessites el teu objectiu, l’habitació indicada i l’objecte assignat.',
+  'Cumple tu misión sin testigos. Necesitas a tu objetivo, la habitación indicada y el objeto asignado.':
+      'Compleix la teva missió sense testimonis. Necessites el teu objectiu, l’habitació indicada i l’objecte assignat.',
   'Añade al menos una habitación.': 'Afegeix almenys una habitació.',
-  'Usa nombres distintos para evitar confusiones.': 'Fes servir noms diferents per evitar confusions.',
+  'Usa nombres distintos para evitar confusiones.':
+      'Fes servir noms diferents per evitar confusions.',
   'No quedan suficientes jugadores vivos.': 'No queden prou jugadors vius.',
   'asesinato': 'assassinat',
   'JUGADOR QUE ACTÚA': 'JUGADOR QUE ACTUA',
@@ -388,9 +481,11 @@ const Map<String, String> uiCaExact = {
   'PARA': 'A',
   'transfiere': 'transfereix',
   'entrega': 'entrega',
-  'No queda ningún jugador vivo para participar.': 'No queda cap jugador viu per participar.',
+  'No queda ningún jugador vivo para participar.':
+      'No queda cap jugador viu per participar.',
   'subasta': 'subhasta',
-  'La fase libre terminará y comenzarán 5 lotes con pujas secretas. Después se mostrará el ganador de la herencia.': 'La fase lliure acabarà i començaran 5 lots amb licitacions secretes. Després es mostrarà el guanyador de l’herència.',
+  'La fase libre terminará y comenzarán 5 lotes con pujas secretas. Después se mostrará el ganador de la herencia.':
+      'La fase lliure acabarà i començaran 5 lots amb licitacions secretes. Després es mostrarà el guanyador de l’herència.',
   'COMENZAR SUBASTA FINAL': 'COMENÇAR SUBHASTA FINAL',
   'Rellena los dos extremos': 'Omple els dos extrems',
   'muy hacia la izquierda': 'molt cap a l’esquerra',
@@ -399,18 +494,25 @@ const Map<String, String> uiCaExact = {
   'tirando a la derecha': 'tirant cap a la dreta',
   'muy hacia la derecha': 'molt cap a la dreta',
   'Jugador 1 mira': 'El jugador 1 mira',
-  'El jugador 1 ve una posición secreta entre 0 y 100.': 'El jugador 1 veu una posició secreta entre 0 i 100.',
-  'Jugador 1 escribe una respuesta sin decir ningún número.': 'El jugador 1 escriu una resposta sense dir cap número.',
+  'El jugador 1 ve una posición secreta entre 0 y 100.':
+      'El jugador 1 veu una posició secreta entre 0 i 100.',
+  'Jugador 1 escribe una respuesta sin decir ningún número.':
+      'El jugador 1 escriu una resposta sense dir cap número.',
   'Jugador 2 adivina': 'El jugador 2 endevina',
-  'Jugador 2 coloca la aguja donde cree que estaba la posición.': 'El jugador 2 col·loca l’agulla on creu que era la posició.',
-  'Diferencia de 3 o menos = 4 puntos. De 8 o menos = 2. De 15 o menos = 1.': 'Diferència de 3 o menys = 4 punts. De 8 o menys = 2. De 15 o menys = 1.',
+  'Jugador 2 coloca la aguja donde cree que estaba la posición.':
+      'El jugador 2 col·loca l’agulla on creu que era la posició.',
+  'Diferencia de 3 o menos = 4 puntos. De 8 o menos = 2. De 15 o menos = 1.':
+      'Diferència de 3 o menys = 4 punts. De 8 o menys = 2. De 15 o menys = 1.',
   'Seguir con esta escala': 'Continuar amb aquesta escala',
   'GUARDAR ESCALA': 'DESAR ESCALA',
   'ARRASTRA LA AGUJA': 'ARROSSEGA L’AGULLA',
-  'Ejemplo: “Comida buenísima” ↔ “Comida horrible”': 'Exemple: «Menjar boníssim» ↔ «Menjar horrible»',
-  'Mira la posición secreta y piensa una respuesta.': 'Mira la posició secreta i pensa una resposta.',
+  'Ejemplo: “Comida buenísima” ↔ “Comida horrible”':
+      'Exemple: «Menjar boníssim» ↔ «Menjar horrible»',
+  'Mira la posición secreta y piensa una respuesta.':
+      'Mira la posició secreta i pensa una resposta.',
   'Continuar': 'Continuar',
-  'Escribe una pista que encaje con la posición o déjala vacía.': 'Escriu una pista que encaixi amb la posició o deixa-la buida.',
+  'Escribe una pista que encaje con la posición o déjala vacía.':
+      'Escriu una pista que encaixi amb la posició o deixa-la buida.',
   '¿Dónde crees que estaba la respuesta?': 'On creus que era la resposta?',
   'SIN PISTA': 'SENSE PISTA',
   '¡CLAVADO!': 'CLAVAT!',
@@ -421,18 +523,25 @@ const Map<String, String> uiCaExact = {
   'prueba': 'repte',
   'verdades': 'veritats',
   'pruebas': 'reptes',
-  'Añade verdades desde el botón de editar.': 'Afegeix veritats amb el botó d’editar.',
-  'Añade pruebas desde el botón de editar.': 'Afegeix reptes amb el botó d’editar.',
+  'Añade verdades desde el botón de editar.':
+      'Afegeix veritats amb el botó d’editar.',
+  'Añade pruebas desde el botón de editar.':
+      'Afegeix reptes amb el botó d’editar.',
   'prueba o verdad': 'repte o veritat',
   'PRUEBA O VERDAD': 'REPTE O VERITAT',
-  'Responde sinceramente a la pregunta que aparezca.': 'Respon sincerament la pregunta que aparegui.',
-  'Haz el reto que aparezca en pantalla.': 'Fes el repte que aparegui a la pantalla.',
-  'Puedes pegar listas completas con cientos de pruebas o verdades.': 'Pots enganxar llistes completes amb centenars de reptes o veritats.',
+  'Responde sinceramente a la pregunta que aparezca.':
+      'Respon sincerament la pregunta que aparegui.',
+  'Haz el reto que aparezca en pantalla.':
+      'Fes el repte que aparegui a la pantalla.',
+  'Puedes pegar listas completas con cientos de pruebas o verdades.':
+      'Pots enganxar llistes completes amb centenars de reptes o veritats.',
   'Ej: Imita a alguien del grupo': 'Ex.: Imita algú del grup',
   'PRUEBAS': 'REPTES',
   'Eliminar': 'Eliminar',
-  '¿Cuál es...?\n¿Alguna vez...?\n¿Quién del grupo...?': 'Quin és...?\nAlguna vegada...?\nQui del grup...?',
-  'Haz...\nImita...\nDeja que alguien...': 'Fes...\nImita...\nDeixa que algú...',
+  '¿Cuál es...?\n¿Alguna vez...?\n¿Quién del grupo...?':
+      'Quin és...?\nAlguna vegada...?\nQui del grup...?',
+  'Haz...\nImita...\nDeja que alguien...':
+      'Fes...\nImita...\nDeixa que algú...',
   'LISTA DE VERDADES': 'LLISTA DE VERITATS',
   'LISTA DE PRUEBAS': 'LLISTA DE REPTES',
   'ELIGE': 'TRIA',
@@ -442,13 +551,16 @@ const Map<String, String> uiCaExact = {
   'CERRAR': 'TANCAR',
   'tablero asamblea': 'tauler assemblea',
   'TU ROL': 'EL TEU ROL',
-  'Baja la tarjeta para ocultarlo antes de pasar el móvil.': 'Baixa la targeta per amagar-lo abans de passar el mòbil.',
+  'Baja la tarjeta para ocultarlo antes de pasar el móvil.':
+      'Baixa la targeta per amagar-lo abans de passar el mòbil.',
   'ARRASTRA LA TARJETA': 'ARROSSEGA LA TARGETA',
   'Tenemos ganador': 'Tenim guanyador',
   'Partida terminada': 'Partida acabada',
   'Turno de la máquina': 'Torn de la màquina',
-  'Pulsa una columna. La ficha caerá hasta el hueco más bajo.': 'Prem una columna. La fitxa caurà fins al forat més baix.',
-  'Puedes deshacer la última jugada antes de que termine la partida.': 'Pots desfer l’última jugada abans que acabi la partida.',
+  'Pulsa una columna. La ficha caerá hasta el hueco más bajo.':
+      'Prem una columna. La fitxa caurà fins al forat més baix.',
+  'Puedes deshacer la última jugada antes de que termine la partida.':
+      'Pots desfer l’última jugada abans que acabi la partida.',
   'empate': 'empat',
   'victoria': 'victòria',
   'La partida termina sin ganador': 'La partida acaba sense guanyador',
@@ -456,7 +568,8 @@ const Map<String, String> uiCaExact = {
   'Ha ganado la máquina': 'Ha guanyat la màquina',
   'Gana el jugador rojo': 'Guanya el jugador vermell',
   'Gana el jugador amarillo': 'Guanya el jugador groc',
-  'Nadie ha conseguido conectar 4 fichas.': 'Ningú ha aconseguit connectar 4 fitxes.',
+  'Nadie ha conseguido conectar 4 fichas.':
+      'Ningú ha aconseguit connectar 4 fitxes.',
   '2 JUGADORES': '2 JUGADORS',
   'La máquina está pensando...': 'La màquina està pensant...',
   'La ficha está cayendo...': 'La fitxa està caient...',
@@ -465,32 +578,41 @@ const Map<String, String> uiCaExact = {
   'Rojo': 'Vermell',
   'Amarillo': 'Groc',
   'Escribe una acción.': 'Escriu una acció.',
-  'Añade acciones con el botón de editar.': 'Afegeix accions amb el botó d’editar.',
+  'Añade acciones con el botón de editar.':
+      'Afegeix accions amb el botó d’editar.',
   '1 y 2': '1 i 2',
   '1 Y 2': '1 I 2',
   'Tus acciones': 'Les teves accions',
-  'Puedes pegar una lista completa con cientos de acciones y añadirlas todas de golpe.': 'Pots enganxar una llista completa amb centenars d’accions i afegir-les totes de cop.',
+  'Puedes pegar una lista completa con cientos de acciones y añadirlas todas de golpe.':
+      'Pots enganxar una llista completa amb centenars d’accions i afegir-les totes de cop.',
   'Jugador 1': 'Jugador 1',
-  'La acción empieza con una persona como jugador 1.': 'L’acció comença amb una persona com a jugador 1.',
+  'La acción empieza con una persona como jugador 1.':
+      'L’acció comença amb una persona com a jugador 1.',
   'Jugador 2': 'Jugador 2',
   'Lee la acción': 'Llegeix l’acció',
-  'Ej: Jugador 1 elige un reto para Jugador 2': 'Ex.: Jugador 1 tria un repte per al Jugador 2',
+  'Ej: Jugador 1 elige un reto para Jugador 2':
+      'Ex.: Jugador 1 tria un repte per al Jugador 2',
   'Eliminar acción': 'Eliminar acció',
-  'Jugador 1...\nJugador 2...\nLos dos jugadores...': 'Jugador 1...\nJugador 2...\nTots dos jugadors...',
+  'Jugador 1...\nJugador 2...\nLos dos jugadores...':
+      'Jugador 1...\nJugador 2...\nTots dos jugadors...',
   'IMPORTAR ACCIONES': 'IMPORTAR ACCIONS',
   'TUS ACCIONES': 'LES TEVES ACCIONS',
   'LISTA DE ACCIONES': 'LLISTA D’ACCIONS',
-  'Añade una acción o importa una lista completa': 'Afegeix una acció o importa una llista completa',
+  'Añade una acción o importa una lista completa':
+      'Afegeix una acció o importa una llista completa',
   'Añade tus acciones para empezar': 'Afegeix les teves accions per començar',
   'ACCIONES RESTANTES': 'ACCIONS RESTANTS',
   'Ronda 1 · Describir': 'Ronda 1 · Descriure',
   'Ronda 2 · Mímica': 'Ronda 2 · Mímica',
   'Ronda 3 · Sonidos': 'Ronda 3 · Sons',
-  'Describe la palabra hablando, pero sin decirla.': 'Descriu la paraula parlant, però sense dir-la.',
-  'Solo sonidos. Nada de palabras ni mímica completa.': 'Només sons. Ni paraules ni mímica completa.',
+  'Describe la palabra hablando, pero sin decirla.':
+      'Descriu la paraula parlant, però sense dir-la.',
+  'Solo sonidos. Nada de palabras ni mímica completa.':
+      'Només sons. Ni paraules ni mímica completa.',
   'Primero crea los equipos': 'Primer crea els equips',
   'Crea al menos 2 equipos': 'Crea almenys 2 equips',
-  'Todos los jugadores tienen que estar en un equipo': 'Tots els jugadors han de ser en un equip',
+  'Todos los jugadores tienen que estar en un equipo':
+      'Tots els jugadors han de ser en un equip',
   'Necesitas al menos 8 palabras': 'Necessites almenys 8 paraules',
   'describe la palabra': 'descriu la paraula',
   'PALABRAS APP': 'PARAULES APP',
@@ -498,44 +620,57 @@ const Map<String, String> uiCaExact = {
   'Sin jugadores': 'Sense jugadors',
   'DESCRIBE LA PALABRA': 'DESCRIU LA PARAULA',
   'Cread equipos': 'Creeu equips',
-  'Añadid jugadores, cread equipos y asignad a cada persona a un equipo.': 'Afegiu jugadors, creeu equips i assigneu cada persona a un equip.',
+  'Añadid jugadores, cread equipos y asignad a cada persona a un equipo.':
+      'Afegiu jugadors, creeu equips i assigneu cada persona a un equip.',
   'Elegid palabras': 'Trieu paraules',
-  'Podéis usar palabras de la app o escribir vuestra propia lista.': 'Podeu fer servir paraules de l’app o escriure la vostra pròpia llista.',
+  'Podéis usar palabras de la app o escribir vuestra propia lista.':
+      'Podeu fer servir paraules de l’app o escriure la vostra pròpia llista.',
   'Ronda 1': 'Ronda 1',
-  'Describe palabras hablando, pero sin decir la palabra exacta.': 'Descriu paraules parlant, però sense dir la paraula exacta.',
+  'Describe palabras hablando, pero sin decir la palabra exacta.':
+      'Descriu paraules parlant, però sense dir la paraula exacta.',
   'Ronda 2': 'Ronda 2',
   'Ronda 3': 'Ronda 3',
-  'Cada palabra acertada suma 1 punto. Gana el equipo con más puntos.': 'Cada paraula encertada suma 1 punt. Guanya l’equip amb més punts.',
+  'Cada palabra acertada suma 1 punto. Gana el equipo con más puntos.':
+      'Cada paraula encertada suma 1 punt. Guanya l’equip amb més punts.',
   'Número de equipos': 'Nombre d’equips',
   'Asignar jugadores': 'Assignar jugadors',
   'EMPIEZA': 'COMENÇA',
   'JUGAR': 'JUGAR',
   'El clásico de siempre': 'El clàssic de sempre',
-  'Toca un jugador para cambiarlo de equipo': 'Toca un jugador per canviar-lo d’equip',
+  'Toca un jugador para cambiarlo de equipo':
+      'Toca un jugador per canviar-lo d’equip',
   'Equipo': 'Equip',
   'Palabras y tiempo': 'Paraules i temps',
-  'Una palabra por línea\nPerro\nAvión\nPizza': 'Una paraula per línia\nGos\nAvió\nPizza',
+  'Una palabra por línea\nPerro\nAvión\nPizza':
+      'Una paraula per línia\nGos\nAvió\nPizza',
   'Segundos por turno': 'Segons per torn',
   '3 RONDAS': '3 RONDES',
   'EMPEZAR TURNO': 'COMENÇAR TORN',
   'Palabras': 'Paraules',
   'juego completado': 'joc completat',
   'ronda completada': 'ronda completada',
-  'Las palabras acertadas pasan ahora a la ronda de mímica.': 'Les paraules encertades passen ara a la ronda de mímica.',
-  'Las mismas palabras pasan ahora a la ronda de sonidos.': 'Les mateixes paraules passen ara a la ronda de sons.',
+  'Las palabras acertadas pasan ahora a la ronda de mímica.':
+      'Les paraules encertades passen ara a la ronda de mímica.',
+  'Las mismas palabras pasan ahora a la ronda de sonidos.':
+      'Les mateixes paraules passen ara a la ronda de sons.',
   'VER GANADOR': 'VEURE GUANYADOR',
   'SIGUIENTE RONDA': 'RONDA SEGÜENT',
   'La partida ha terminado': 'La partida ha acabat',
   'EQUIPO GANADOR': 'EQUIP GUANYADOR',
   'LA ASAMBLEA': 'L’ASSEMBLEA',
-  'La izquierda gana aprobando 5 leyes de izquierda o eliminando al Líder Oculto.': 'L’esquerra guanya aprovant 5 lleis d’esquerra o eliminant el Líder Ocult.',
-  'La derecha gana aprobando 6 leyes de derecha o haciendo que el Líder Oculto llegue al poder.': 'La dreta guanya aprovant 6 lleis de dreta o fent que el Líder Ocult arribi al poder.',
+  'La izquierda gana aprobando 5 leyes de izquierda o eliminando al Dictador.':
+      'L’esquerra guanya aprovant 5 lleis d’esquerra o eliminant el Dictador.',
+  'La derecha gana aprobando 6 leyes de derecha o haciendo que el Dictador llegue al poder.':
+      'La dreta guanya aprovant 6 lleis de dreta o fent que el Dictador arribi al poder.',
   'Presidente y portavoz': 'President i portaveu',
   'Leyes': 'Lleis',
-  'El presidente roba 3 leyes y descarta 1. Después el portavoz recibe 2 y aprueba 1.': 'El president roba 3 lleis i en descarta 1. Després el portaveu en rep 2 i n’aprova 1.',
-  'Cuando haya que pasar el móvil, usa el botón del ojo para ocultar las cartas.': 'Quan calgui passar el mòbil, fes servir el botó de l’ull per amagar les cartes.',
+  'El presidente roba 3 leyes y descarta 1. Después el portavoz recibe 2 y aprueba 1.':
+      'El president roba 3 lleis i en descarta 1. Després el portaveu en rep 2 i n’aprova 1.',
+  'Cuando haya que pasar el móvil, usa el botón del ojo para ocultar las cartas.':
+      'Quan calgui passar el mòbil, fes servir el botó de l’ull per amagar les cartes.',
   'Ley aleatoria': 'Llei aleatòria',
-  'También puedes sacar una ley aleatoria sin votación ni contador de gobiernos fallidos.': 'També pots treure una llei aleatòria sense votació ni comptador de governs fallits.',
+  'También puedes sacar una ley aleatoria sin votación ni contador de gobiernos fallidos.':
+      'També pots treure una llei aleatòria sense votació ni comptador de governs fallits.',
   'barcelona\nmedianoche': 'barcelona\nmitjanit',
   'derecha': 'dreta',
   'ronda': 'ronda',
@@ -611,6 +746,32 @@ const Map<String, String> uiCaExact = {
   'Payaso': 'Pallasso',
   'Maleta': 'Maleta',
   'Delfín': 'Dofí',
+  // Revisión de diciembre: 4 en raya y Animales Profesionales.
+  'MODO': 'MODE',
+  'DIFICULTAD': 'DIFICULTAT',
+  'dificultad': 'dificultat',
+  '2 jugadores': '2 jugadors',
+  'Rojo contra amarillo en el mismo móvil':
+      'Vermell contra groc al mateix mòbil',
+  'VS máquina': 'VS màquina',
+  'Juegas con las rojas': 'Jugues amb les vermelles',
+  'Fácil': 'Fàcil',
+  'Normal': 'Normal',
+  'Difícil': 'Difícil',
+  'Media': 'Mitjana',
+  'Se despista a menudo': 'Es despista sovint',
+  'Piensa unas jugadas y a veces falla':
+      'Pensa unes jugades i de vegades falla',
+  'No perdona ni una': 'No en perdona ni una',
+  'Toca una columna': 'Toca una columna',
+  'La máquina piensa…': 'La màquina pensa…',
+  'La ficha cae…': 'La fitxa cau…',
+  'Espera a la máquina': 'Espera la màquina',
+  'ANIMALES': 'ANIMALS',
+  'PROFESIONES': 'PROFESSIONS',
+  'LISTO': 'FET',
+  'Elige por separado lo difícil que es la mímica del animal y la de la profesión.':
+      'Tria per separat com de difícil és la mímica de l’animal i la de la professió.',
 };
 const Map<String, String> uiEnExact = {
   // Escala mental: selector por categorías.
@@ -691,21 +852,27 @@ const Map<String, String> uiEnExact = {
   'normas': 'rules',
   'animales profesionales': 'professional animals',
   'ANIMALES PROFESIONALES': 'PROFESSIONAL ANIMALS',
-  'Pulsa generar para sacar un animal y una profesión aleatorios.': 'Tap generate to get a random animal and profession.',
+  'Pulsa generar para sacar un animal y una profesión aleatorios.':
+      'Tap generate to get a random animal and profession.',
   'Haz la mímica': 'Act it out',
   'Oculta la carta': 'Hide the card',
-  'Puedes ocultar el contenido para pasar el móvil sin enseñar la respuesta.': 'You can hide the content to pass the phone without revealing the answer.',
-  'Los demás tienen que adivinar el animal y la profesión.': 'Everyone else has to guess the animal and the profession.',
+  'Puedes ocultar el contenido para pasar el móvil sin enseñar la respuesta.':
+      'You can hide the content to pass the phone without revealing the answer.',
+  'Los demás tienen que adivinar el animal y la profesión.':
+      'Everyone else has to guess the animal and the profession.',
   'pulsa generar\npara empezar': 'tap generate\nto start',
   'contenido\noculto': 'hidden\ncontent',
-  'Pasa el móvil sin enseñar la combinación': 'Pass the phone without showing the combination',
+  'Pasa el móvil sin enseñar la combinación':
+      'Pass the phone without showing the combination',
   'haciendo de': 'working as',
   'Animales Profesionales': 'Professional Animals',
   'BCN Medianoche': 'BCN Midnight',
   'Por equipos': 'Teams',
-  'Forma equipos y competid durante las rondas.': 'Form teams and compete through the rounds.',
+  'Forma equipos y competid durante las rondas.':
+      'Form teams and compete through the rounds.',
   'Yo Nunca Lobo': 'Never Have I Ever · Wolf',
-  'Un modo con identidades ocultas y sospechas.': 'A mode with hidden identities and suspicion.',
+  'Un modo con identidades ocultas y sospechas.':
+      'A mode with hidden identities and suspicion.',
   'yo nunca equipos': 'never have i ever teams',
   'yo nunca lobo': 'never have i ever wolf',
   'YO NUNCA LOBO': 'NEVER HAVE I EVER · WOLF',
@@ -713,7 +880,6 @@ const Map<String, String> uiEnExact = {
   'IMPORTAR LISTA': 'IMPORT LIST',
   'LEY': 'LAW',
   'PÁSALE EL MÓVIL A': 'PASS THE PHONE TO',
-  'El color sale al pulsar Preparado': 'The color shows when you tap Ready',
   'Preparado': 'Ready',
   'Elegir presidente': 'Choose president',
   "LA NOCHE": "THE NIGHT",
@@ -726,21 +892,28 @@ const Map<String, String> uiEnExact = {
   "resultado final": "final result",
   "Se necesitan al menos 4 jugadores.": "You need at least 4 players.",
   "Saca una carta": "Draw a card",
-  "Pulsa la flecha para sacar un animal y una profesión al azar.": "Tap the arrow to draw a random animal and profession.",
-  "Con el ojo ocultas la carta para pasar el móvil sin enseñar la respuesta.": "Use the eye to hide the card and pass the phone without showing the answer.",
-  "Pulsa la flecha para sacar la primera carta": "Tap the arrow to draw the first card",
+  "Pulsa la flecha para sacar un animal y una profesión al azar.":
+      "Tap the arrow to draw a random animal and profession.",
+  "Con el ojo ocultas la carta para pasar el móvil sin enseñar la respuesta.":
+      "Use the eye to hide the card and pass the phone without showing the answer.",
+  "Pulsa la flecha para sacar la primera carta":
+      "Tap the arrow to draw the first card",
   'importar lista': 'import list',
   'QUÉ SE ENTREGA': 'WHAT IS HANDED OVER',
   'Pega todas tus frases aquí. Pon una frase en cada línea. También puedes pegar listas numeradas: 1. ..., 2. ..., 3. ...':
       'Paste all your phrases here. Put one phrase on each line. You can also paste numbered lists: 1. ..., 2. ..., 3. ...',
-  'También puedes pegar listas numeradas: 1. ..., 2. ..., 3. ...': 'You can also paste numbered lists: 1. ..., 2. ..., 3. ...',
-  'Yo nunca he...\nYo nunca he...\nYo nunca he...': 'Never have I ever...\nNever have I ever...\nNever have I ever...',
+  'También puedes pegar listas numeradas: 1. ..., 2. ..., 3. ...':
+      'You can also paste numbered lists: 1. ..., 2. ..., 3. ...',
+  'Yo nunca he...\nYo nunca he...\nYo nunca he...':
+      'Never have I ever...\nNever have I ever...\nNever have I ever...',
   'IMPORTAR FRASES': 'IMPORT PROMPTS',
   'Escribe una frase de Yo Nunca.': 'Write a Never Have I Ever prompt.',
   'Añade frases con el botón de editar.': 'Add prompts with the edit button.',
   'Lee el Yo Nunca': 'Read the prompt',
-  'Una persona lee en voz alta la frase de “Yo nunca...”.': 'One person reads the “Never have I ever...” prompt aloud.',
-  'Pasad a la siguiente frase y seguid jugando. El clásico Yo Nunca de toda la vida.': 'Move to the next prompt and keep playing. Classic Never Have I Ever.',
+  'Una persona lee en voz alta la frase de “Yo nunca...”.':
+      'One person reads the “Never have I ever...” prompt aloud.',
+  'Pasad a la siguiente frase y seguid jugando. El clásico Yo Nunca de toda la vida.':
+      'Move to the next prompt and keep playing. Classic Never Have I Ever.',
   'Dos equipos': 'Two teams',
   'Pasad el número': 'Pass the number',
   'Adivinad quién': 'Guess who',
@@ -749,7 +922,8 @@ const Map<String, String> uiEnExact = {
   'Despiertan los lobos': 'The wolves wake up',
   'Los lobos matan': 'The wolves kill',
   'Descubre los lobos': 'Find the wolves',
-  'Todos despiertan. El narrador dice cuántos lobos había y la víctima intenta adivinar quiénes eran.': 'Everyone wakes up. The narrator says how many wolves there were, and the victim tries to guess who they were.',
+  'Todos despiertan. El narrador dice cuántos lobos había y la víctima intenta adivinar quiénes eran.':
+      'Everyone wakes up. The narrator says how many wolves there were, and the victim tries to guess who they were.',
   'Eliminar frase': 'Delete prompt',
   'TUS FRASES': 'YOUR PROMPTS',
   'LISTA DE FRASES': 'PROMPT LIST',
@@ -757,12 +931,14 @@ const Map<String, String> uiEnExact = {
   'Añade tus frases para empezar': 'Add your prompts to start',
   'FRASES RESTANTES': 'PROMPTS LEFT',
   '¿Lo has hecho?': 'Have you done it?',
-  'Quien lo haya hecho levanta la mano y, si quiere, cuenta la historia.': 'Anyone who has done it raises their hand and, if they want, tells the story.',
+  'Quien lo haya hecho levanta la mano y, si quiere, cuenta la historia.':
+      'Anyone who has done it raises their hand and, if they want, tells the story.',
   'Solo sabéis cuántos': 'You only know how many',
   'Compra historias': 'Buy stories',
   'Nuevo narrador': 'New narrator',
   'Todavía no has añadido ninguna frase': 'You have not added any prompts yet',
-  'Escribe arriba tu primer Yo Nunca': 'Write your first Never Have I Ever prompt above',
+  'Escribe arriba tu primer Yo Nunca':
+      'Write your first Never Have I Ever prompt above',
   'fiesta': 'party',
   '1 & 2': '1 & 2',
   'Prueba o verdad': 'Truth or Dare',
@@ -772,7 +948,8 @@ const Map<String, String> uiEnExact = {
   'SIGUIENTE PREGUNTA': 'NEXT QUESTION',
   'Empieza': 'Start',
   'Responde rápido': 'Answer quickly',
-  'Si duda, falla o tarda demasiado, PIERDE la ronda y suma un punto en contra.': 'If they hesitate, get it wrong or take too long, they LOSE the round and get a point against them.',
+  'Si duda, falla o tarda demasiado, PIERDE la ronda y suma un punto en contra.':
+      'If they hesitate, get it wrong or take too long, they LOSE the round and get a point against them.',
   'CARA O CRUZ': 'HEADS OR TAILS',
   'Haz una pregunta': 'Ask a question',
   'Pasa la moneda': 'Pass the coin',
@@ -793,20 +970,24 @@ const Map<String, String> uiEnExact = {
   'la asamblea': 'the assembly',
   'ÚLTIMOS JUGADORES': 'LAST PLAYERS',
   'EMPEZAR DESDE CERO': 'START FROM SCRATCH',
-  'Últimos jugadores cargados para nueva partida': 'Last players loaded for a new game',
+  'Últimos jugadores cargados para nueva partida':
+      'Last players loaded for a new game',
   'Empieza una partida nueva desde cero': 'Start a new game from scratch',
-  'Jugadores de la última partida cargados': 'Players from the last game loaded',
+  'Jugadores de la última partida cargados':
+      'Players from the last game loaded',
   'Lista vaciada': 'List cleared',
   'Eliminar jugador': 'Remove player',
   'JUGADORES': 'PLAYERS',
   'AÑADIR JUGADOR': 'ADD PLAYER',
   'Nombre opcional': 'Optional name',
-  'Pulsa + sin escribir para añadir Jugador 1, Jugador 2…': 'Tap + with an empty field to add Player 1, Player 2…',
+  'Pulsa + sin escribir para añadir Jugador 1, Jugador 2…':
+      'Tap + with an empty field to add Player 1, Player 2…',
   'LISTA DE JUGADORES': 'PLAYER LIST',
   'EMPEZAR PARTIDA': 'START GAME',
   'Todavía no has añadido jugadores': 'You have not added any players yet',
   'Recrea el color': 'Recreate the color',
-  'Usa la ruleta para elegir el color que crees que era el original.': 'Use the wheel to choose the color you think was the original.',
+  'Usa la ruleta para elegir el color que crees que era el original.':
+      'Use the wheel to choose the color you think was the original.',
   'Rondas': 'Rounds',
   'Uno para todos': 'One for everyone',
   'Uno por jugador': 'One per player',
@@ -814,8 +995,10 @@ const Map<String, String> uiEnExact = {
   'Color distinto': 'Different color',
   'Memoriza este color': 'Memorize this color',
   'Memoriza tu color': 'Memorize your color',
-  'Recrea el color que acabas de memorizar': 'Recreate the color you just memorized',
-  'Toca para elegir · arrastra el punto para afinar': 'Tap to choose · drag the point to fine-tune',
+  'Recrea el color que acabas de memorizar':
+      'Recreate the color you just memorized',
+  'Toca para elegir · arrastra el punto para afinar':
+      'Tap to choose · drag the point to fine-tune',
   'Resultado de la ronda': 'Round result',
   'Ronda': 'Round',
   'Siguiente ronda': 'Next round',
@@ -831,9 +1014,12 @@ const Map<String, String> uiEnExact = {
   'COLOR OBJETIVO': 'TARGET COLOR',
   'Memoriza': 'Memorize',
   'Modos': 'Modes',
-  'Cuanto más se parezca tu color al objetivo, más puntos ganas.': 'The closer your color is to the target, the more points you earn.',
-  'Podéis jugar con el mismo color para todos o con un color distinto para cada jugador.': 'You can play with the same color for everyone or a different color for each player.',
-  'Cada jugador verá un color durante unos segundos. Cuando termine el tiempo aparecerá directamente la ruleta para recrearlo.': 'Each player sees a color for a few seconds. When time is up, the wheel appears so they can recreate it.',
+  'Cuanto más se parezca tu color al objetivo, más puntos ganas.':
+      'The closer your color is to the target, the more points you earn.',
+  'Podéis jugar con el mismo color para todos o con un color distinto para cada jugador.':
+      'You can play with the same color for everyone or a different color for each player.',
+  'Cada jugador verá un color durante unos segundos. Cuando termine el tiempo aparecerá directamente la ruleta para recrearlo.':
+      'Each player sees a color for a few seconds. When time is up, the wheel appears so they can recreate it.',
   'salir': 'exit',
   'CONTINUAR JUGANDO': 'KEEP PLAYING',
   'REINICIAR PARTIDA': 'RESTART GAME',
@@ -849,22 +1035,57 @@ const Map<String, String> uiEnExact = {
   'Ocultar cartas': 'Hide cards',
   'Mostrar cartas': 'Show cards',
   '2 de 2 seleccionadas · pulsa CONFIRMAR': '2 of 2 selected · tap CONFIRM',
-  'Selecciona las 2 cartas que pasarán a la siguiente elección': 'Select the 2 cards that move to the next choice',
-  'Cartas ocultas para pasar el móvil': 'Cards hidden so you can pass the phone',
+  'Selecciona las 2 cartas que pasarán a la siguiente elección':
+      'Select the 2 cards that move to the next choice',
+  'Cartas ocultas para pasar el móvil':
+      'Cards hidden so you can pass the phone',
   'Carta oculta': 'Hidden card',
-  'Segunda elección: elige la ley a aprobar': 'Second choice: choose the law to pass',
+  'Segunda elección: elige la ley a aprobar':
+      'Second choice: choose the law to pass',
   'Pulsa una carta para aprobarla': 'Tap a card to pass it',
   '¡Gana la Izquierda!': 'The Left wins!',
   'Próximas 3 leyes': 'Next 3 laws',
-  'Memoriza las leyes y vuelve a ocultarlas si vas a pasar el móvil': 'Memorize the laws and hide them again before passing the phone',
+  'Memoriza las leyes y vuelve a ocultarlas si vas a pasar el móvil':
+      'Memorize the laws and hide them again before passing the phone',
   'izquierda': 'left',
   'IZQUIERDA': 'LEFT',
   'DERECHA': 'RIGHT',
+  'DICTADOR': 'DICTATOR',
+  'es de': 'is on the',
+  'es el': 'is the',
+  'era de': 'was on the',
+  'era el': 'was the',
+  'gana la': 'the winner is',
+  'fin de la partida': 'game over',
+  'QUIÉN ERA QUIÉN': 'WHO WAS WHO',
+  'VACIAR LISTA': 'CLEAR LIST',
+  'Aleatoria': 'Random',
+  'crea la tuya': 'create your own',
+  'Tu pista': 'Your clue',
+  'Listo': 'Done',
+  'Otra ronda': 'Another round',
+  'Cambiar escala': 'Change scale',
+  'Guardar escala': 'Save scale',
+  'VOLVER A LA CONFIGURACIÓN': 'BACK TO SETUP',
+  'Volverás a la configuración y se perderá la partida actual.':
+      'You will go back to setup and lose the current game.',
+  'RESTAURAR LISTA': 'RESTORE LIST',
+  'vaciar lista': 'clear list',
+  'restaurar lista': 'restore list',
+  'VACIAR': 'CLEAR',
+  'RESTAURAR': 'RESTORE',
+  'Se borrará toda la lista.': 'The whole list will be deleted.',
+  'Volverá la lista original de la app y se quitará lo que hayas añadido tú.':
+      "The app's original list will come back and anything you added will be removed.",
   'FIN DE LA PARTIDA': 'GAME OVER',
   '¡GANA!': 'WINS!',
   'MOTIVO DE LA VICTORIA': 'REASON FOR VICTORY',
   'REPETIR · MISMOS JUGADORES': 'REPLAY · SAME PLAYERS',
   'CAMBIAR JUGADORES': 'CHANGE PLAYERS',
+  'REINICIAR CON OTROS JUGADORES': 'RESTART WITH OTHER PLAYERS',
+  'CONTINUAR PARTIDA': 'CONTINUE GAME',
+  'Hay una partida a medias. ¿Qué quieres hacer?':
+      'There is an unfinished game. What do you want to do?',
   'Se perderá el progreso actual.': 'Current progress will be lost.',
   'Cancelar': 'Cancel',
   'LEY ALEATORIA': 'RANDOM LAW',
@@ -882,16 +1103,23 @@ const Map<String, String> uiEnExact = {
   'SEÑALA AL MÁS PROBABLE': 'POINT TO THE MOST LIKELY',
   'Tus frases': 'Your prompts',
   'Importar lista': 'Import list',
-  'Puedes pegar una lista completa con cientos de frases y añadirlas todas de golpe.': 'You can paste a full list with hundreds of prompts and add them all at once.',
+  'Puedes pegar una lista completa con cientos de frases y añadirlas todas de golpe.':
+      'You can paste a full list with hundreds of prompts and add them all at once.',
   'Lee la frase': 'Read the prompt',
   'Todos señalan': 'Everyone points',
-  'Todos señalan a la persona que encaja mejor con la frase.': 'Everyone points to the person who best fits the prompt.',
+  'Todos señalan a la persona que encaja mejor con la frase.':
+      'Everyone points to the person who best fits the prompt.',
   'El más señalado': 'Most votes',
-  'La persona con más votos suma un punto. Al final gana quien tenga menos.': 'The person with the most votes scores a point. Whoever has the fewest at the end wins.',
-  'Ej: ¿Quién acabaría antes en la cárcel?': 'Example: Who would be most likely to end up in jail?',
-  '¿Quién es más probable que...?\nSeñala a quien...\n¿Quién acabaría antes...?': 'Who is most likely to...?\nPoint to whoever...\nWho would end up... first?',
-  'Añade una frase o importa una lista completa': 'Add a prompt or import a full list',
-  'Pulsa el lápiz para crear o importar tu lista': 'Tap the pencil to create or import your list',
+  'La persona con más votos suma un punto. Al final gana quien tenga menos.':
+      'The person with the most votes scores a point. Whoever has the fewest at the end wins.',
+  'Ej: ¿Quién acabaría antes en la cárcel?':
+      'Example: Who would be most likely to end up in jail?',
+  '¿Quién es más probable que...?\nSeñala a quien...\n¿Quién acabaría antes...?':
+      'Who is most likely to...?\nPoint to whoever...\nWho would end up... first?',
+  'Añade una frase o importa una lista completa':
+      'Add a prompt or import a full list',
+  'Pulsa el lápiz para crear o importar tu lista':
+      'Tap the pencil to create or import your list',
   'Pulsa girar para empezar': 'Tap spin to start',
   'la ruleta': 'the wheel',
   'Cómo jugar': 'How to play',
@@ -900,33 +1128,50 @@ const Map<String, String> uiEnExact = {
   'Prohibir palabra': 'Ban a word',
   'OK': 'OK',
   'Frenando...': 'Slowing down...',
-  'Añade jugadores antes de cambiar los impostores': 'Add players before changing the number of impostors',
-  'ERES EL IMPOSTOR\n\nInvéntate un dato curioso falso, pero que parezca real.': 'YOU ARE THE IMPOSTOR\n\nMake up a fake fun fact that sounds real.',
+  'Añade jugadores antes de cambiar los impostores':
+      'Add players before changing the number of impostors',
+  'ERES EL IMPOSTOR\n\nInvéntate un dato curioso falso, pero que parezca real.':
+      'YOU ARE THE IMPOSTOR\n\nMake up a fake fun fact that sounds real.',
   'juego del impostor': 'impostor game',
   'pasa el móvil': 'pass the phone',
   'Juego del impostor': 'Impostor game',
   'Elige modo': 'Choose mode',
-  'Indica jugadores, impostores y nombres antes de empezar.': 'Set the players, impostors, and names before starting.',
+  'Indica jugadores, impostores y nombres antes de empezar.':
+      'Set the players, impostors, and names before starting.',
   'Pasa el móvil': 'Pass the phone',
   'Palabra secreta': 'Secret word',
-  'Todos reciben la misma palabra menos el impostor.': 'Everyone gets the same word except the impostor.',
+  'Todos reciben la misma palabra menos el impostor.':
+      'Everyone gets the same word except the impostor.',
   'Preguntas': 'Questions',
-  'Haced preguntas sin decir la palabra exacta.': 'Ask questions without saying the exact word.',
-  'Después votáis quién creéis que es el impostor.': 'Then vote for who you think the impostor is.',
+  'Haced preguntas sin decir la palabra exacta.':
+      'Ask questions without saying the exact word.',
+  'Después votáis quién creéis que es el impostor.':
+      'Then vote for who you think the impostor is.',
   'Todos comparten el mismo lugar.': 'Everyone shares the same place.',
-  'Cada jugador normal recibe un rol distinto.': 'Each regular player gets a different role.',
-  'El impostor no conoce ni el lugar ni el rol.': 'The impostor knows neither the place nor the role.',
-  'Descubrid quién responde de forma extraña.': 'Find who is answering strangely.',
+  'Cada jugador normal recibe un rol distinto.':
+      'Each regular player gets a different role.',
+  'El impostor no conoce ni el lugar ni el rol.':
+      'The impostor knows neither the place nor the role.',
+  'Descubrid quién responde de forma extraña.':
+      'Find who is answering strangely.',
   'Todos reciben una pregunta.': 'Everyone gets a question.',
-  'Uno o varios reciben una parecida, pero diferente.': 'One or more players get a similar but different question.',
-  'Responded con naturalidad sin enseñar la pantalla.': 'Answer naturally without showing the screen.',
-  'Encontrad quién parece estar contestando otra cosa.': 'Find who seems to be answering something else.',
-  'Los jugadores normales reciben un dato curioso real.': 'Regular players get a real fun fact.',
-  'El impostor inventa uno que parezca verdadero.': 'The impostor makes one up that sounds true.',
-  'Todos tienen una palabra menos el impostor.': 'Everyone has a word except the impostor.',
+  'Uno o varios reciben una parecida, pero diferente.':
+      'One or more players get a similar but different question.',
+  'Responded con naturalidad sin enseñar la pantalla.':
+      'Answer naturally without showing the screen.',
+  'Encontrad quién parece estar contestando otra cosa.':
+      'Find who seems to be answering something else.',
+  'Los jugadores normales reciben un dato curioso real.':
+      'Regular players get a real fun fact.',
+  'El impostor inventa uno que parezca verdadero.':
+      'The impostor makes one up that sounds true.',
+  'Todos tienen una palabra menos el impostor.':
+      'Everyone has a word except the impostor.',
   'Con roles': 'With roles',
-  'Uno recibe una pregunta parecida, pero diferente.': 'One player gets a similar but different question.',
-  'Todos tienen un dato real menos el impostor.': 'Everyone has a real fact except the impostor.',
+  'Uno recibe una pregunta parecida, pero diferente.':
+      'One player gets a similar but different question.',
+  'Todos tienen un dato real menos el impostor.':
+      'Everyone has a real fact except the impostor.',
   'Pista para el impostor': 'Hint for the impostor',
   'TARJETA SECRETA': 'SECRET CARD',
   'sube para revelar · baja para ocultar': 'swipe up to reveal · down to hide',
@@ -951,7 +1196,8 @@ const Map<String, String> uiEnExact = {
   'Tratos y robos': 'Deals and thefts',
   'Subasta final': 'Final auction',
   'Quién gana': 'Who wins',
-  'Gana el superviviente con mayor fortuna total: dinero restante + valor de los bienes adquiridos.': 'The surviving player with the greatest total wealth wins: remaining cash + value of acquired goods.',
+  'Gana el superviviente con mayor fortuna total: dinero restante + valor de los bienes adquiridos.':
+      'The surviving player with the greatest total wealth wins: remaining cash + value of acquired goods.',
   'la invitación': 'the invitation',
   'ACEPTAR INVITACIÓN': 'ACCEPT INVITATION',
   'mis armas': 'my weapons',
@@ -960,14 +1206,16 @@ const Map<String, String> uiEnExact = {
   'Añade al menos un objeto del crimen.': 'Add at least one crime object.',
   'Armas guardadas.': 'Weapons saved.',
   'personaliza la noche': 'customize the night',
-  'Puedes usar el escenario original o añadir tus propios lugares y objetos del crimen.': 'Use the default scenario or add your own places and crime objects.',
+  'Puedes usar el escenario original o añadir tus propios lugares y objetos del crimen.':
+      'Use the default scenario or add your own places and crime objects.',
   'MIS ARMAS': 'MY WEAPONS',
   'COMENZAR REPARTO SECRETO': 'START SECRET ASSIGNMENT',
   'reparto\nsecreto': 'secret\nassignment',
   'REPARTO DE ROLES': 'ROLE ASSIGNMENT',
   'Sin objetivo': 'No target',
   'Habitación': 'Room',
-  'Coge el móvil y toca la tarjeta para descubrir tu identidad.': 'Take the phone and tap the card to reveal your identity.',
+  'Coge el móvil y toca la tarjeta para descubrir tu identidad.':
+      'Take the phone and tap the card to reveal your identity.',
   'EMPEZAR LA NOCHE': 'START THE NIGHT',
   'estado de la noche': 'night status',
   'Confirma una misión en secreto.': 'Confirm a mission in secret.',
@@ -982,10 +1230,13 @@ const Map<String, String> uiEnExact = {
   'SIGUIENTE LOTE': 'NEXT LOT',
   'GANA LA HERENCIA': 'WINS THE INHERITANCE',
   'eliminados': 'eliminated',
-  'Cumple tu misión sin testigos. Necesitas a tu objetivo, la habitación indicada y el objeto asignado.': 'Complete your mission with no witnesses. You need your target, the specified room, and the assigned object.',
+  'Cumple tu misión sin testigos. Necesitas a tu objetivo, la habitación indicada y el objeto asignado.':
+      'Complete your mission with no witnesses. You need your target, the specified room, and the assigned object.',
   'Añade al menos una habitación.': 'Add at least one room.',
-  'Usa nombres distintos para evitar confusiones.': 'Use different names to avoid confusion.',
-  'No quedan suficientes jugadores vivos.': 'Not enough players are still alive.',
+  'Usa nombres distintos para evitar confusiones.':
+      'Use different names to avoid confusion.',
+  'No quedan suficientes jugadores vivos.':
+      'Not enough players are still alive.',
   'asesinato': 'murder',
   'JUGADOR QUE ACTÚA': 'ACTING PLAYER',
   'OCULTAR MISIÓN': 'HIDE MISSION',
@@ -999,9 +1250,11 @@ const Map<String, String> uiEnExact = {
   'PARA': 'TO',
   'transfiere': 'transfers',
   'entrega': 'hands over',
-  'No queda ningún jugador vivo para participar.': 'No living player remains to participate.',
+  'No queda ningún jugador vivo para participar.':
+      'No living player remains to participate.',
   'subasta': 'auction',
-  'La fase libre terminará y comenzarán 5 lotes con pujas secretas. Después se mostrará el ganador de la herencia.': 'The free phase will end and 5 lots with secret bids will begin. The inheritance winner will then be shown.',
+  'La fase libre terminará y comenzarán 5 lotes con pujas secretas. Después se mostrará el ganador de la herencia.':
+      'The free phase will end and 5 lots with secret bids will begin. The inheritance winner will then be shown.',
   'COMENZAR SUBASTA FINAL': 'START FINAL AUCTION',
   'Rellena los dos extremos': 'Fill in both ends',
   'muy hacia la izquierda': 'far to the left',
@@ -1010,18 +1263,25 @@ const Map<String, String> uiEnExact = {
   'tirando a la derecha': 'leaning right',
   'muy hacia la derecha': 'far to the right',
   'Jugador 1 mira': 'Player 1 looks',
-  'El jugador 1 ve una posición secreta entre 0 y 100.': 'Player 1 sees a secret position from 0 to 100.',
-  'Jugador 1 escribe una respuesta sin decir ningún número.': 'Player 1 writes an answer without saying any number.',
+  'El jugador 1 ve una posición secreta entre 0 y 100.':
+      'Player 1 sees a secret position from 0 to 100.',
+  'Jugador 1 escribe una respuesta sin decir ningún número.':
+      'Player 1 writes an answer without saying any number.',
   'Jugador 2 adivina': 'Player 2 guesses',
-  'Jugador 2 coloca la aguja donde cree que estaba la posición.': 'Player 2 places the needle where they think the position was.',
-  'Diferencia de 3 o menos = 4 puntos. De 8 o menos = 2. De 15 o menos = 1.': 'Difference of 3 or less = 4 points. 8 or less = 2. 15 or less = 1.',
+  'Jugador 2 coloca la aguja donde cree que estaba la posición.':
+      'Player 2 places the needle where they think the position was.',
+  'Diferencia de 3 o menos = 4 puntos. De 8 o menos = 2. De 15 o menos = 1.':
+      'Difference of 3 or less = 4 points. 8 or less = 2. 15 or less = 1.',
   'Seguir con esta escala': 'Keep this scale',
   'GUARDAR ESCALA': 'SAVE SCALE',
   'ARRASTRA LA AGUJA': 'DRAG THE NEEDLE',
-  'Ejemplo: “Comida buenísima” ↔ “Comida horrible”': 'Example: “Amazing food” ↔ “Terrible food”',
-  'Mira la posición secreta y piensa una respuesta.': 'Look at the secret position and think of an answer.',
+  'Ejemplo: “Comida buenísima” ↔ “Comida horrible”':
+      'Example: “Amazing food” ↔ “Terrible food”',
+  'Mira la posición secreta y piensa una respuesta.':
+      'Look at the secret position and think of an answer.',
   'Continuar': 'Continue',
-  'Escribe una pista que encaje con la posición o déjala vacía.': 'Write a clue that fits the position, or leave it blank.',
+  'Escribe una pista que encaje con la posición o déjala vacía.':
+      'Write a clue that fits the position, or leave it blank.',
   '¿Dónde crees que estaba la respuesta?': 'Where do you think the answer was?',
   'SIN PISTA': 'NO CLUE',
   '¡CLAVADO!': 'SPOT ON!',
@@ -1032,17 +1292,21 @@ const Map<String, String> uiEnExact = {
   'prueba': 'dare',
   'verdades': 'truths',
   'pruebas': 'dares',
-  'Añade verdades desde el botón de editar.': 'Add truth questions with the edit button.',
+  'Añade verdades desde el botón de editar.':
+      'Add truth questions with the edit button.',
   'Añade pruebas desde el botón de editar.': 'Add dares with the edit button.',
   'prueba o verdad': 'truth or dare',
   'PRUEBA O VERDAD': 'TRUTH OR DARE',
-  'Responde sinceramente a la pregunta que aparezca.': 'Answer the question honestly.',
+  'Responde sinceramente a la pregunta que aparezca.':
+      'Answer the question honestly.',
   'Haz el reto que aparezca en pantalla.': 'Do the dare shown on screen.',
-  'Puedes pegar listas completas con cientos de pruebas o verdades.': 'You can paste full lists with hundreds of truths or dares.',
+  'Puedes pegar listas completas con cientos de pruebas o verdades.':
+      'You can paste full lists with hundreds of truths or dares.',
   'Ej: Imita a alguien del grupo': 'Example: Imitate someone in the group',
   'PRUEBAS': 'DARES',
   'Eliminar': 'Delete',
-  '¿Cuál es...?\n¿Alguna vez...?\n¿Quién del grupo...?': 'What is...?\nHave you ever...?\nWho in the group...?',
+  '¿Cuál es...?\n¿Alguna vez...?\n¿Quién del grupo...?':
+      'What is...?\nHave you ever...?\nWho in the group...?',
   'Haz...\nImita...\nDeja que alguien...': 'Do...\nImitate...\nLet someone...',
   'LISTA DE VERDADES': 'TRUTH LIST',
   'LISTA DE PRUEBAS': 'DARE LIST',
@@ -1053,13 +1317,16 @@ const Map<String, String> uiEnExact = {
   'CERRAR': 'CLOSE',
   'tablero asamblea': 'assembly board',
   'TU ROL': 'YOUR ROLE',
-  'Baja la tarjeta para ocultarlo antes de pasar el móvil.': 'Swipe the card down to hide it before passing the phone.',
+  'Baja la tarjeta para ocultarlo antes de pasar el móvil.':
+      'Swipe the card down to hide it before passing the phone.',
   'ARRASTRA LA TARJETA': 'DRAG THE CARD',
   'Tenemos ganador': 'We have a winner',
   'Partida terminada': 'Game over',
   'Turno de la máquina': 'Computer’s turn',
-  'Pulsa una columna. La ficha caerá hasta el hueco más bajo.': 'Tap a column. The piece will fall to the lowest available slot.',
-  'Puedes deshacer la última jugada antes de que termine la partida.': 'You can undo the last move before the game ends.',
+  'Pulsa una columna. La ficha caerá hasta el hueco más bajo.':
+      'Tap a column. The piece will fall to the lowest available slot.',
+  'Puedes deshacer la última jugada antes de que termine la partida.':
+      'You can undo the last move before the game ends.',
   'empate': 'draw',
   'victoria': 'victory',
   'La partida termina sin ganador': 'The game ends with no winner',
@@ -1067,7 +1334,8 @@ const Map<String, String> uiEnExact = {
   'Ha ganado la máquina': 'The computer wins',
   'Gana el jugador rojo': 'Red player wins',
   'Gana el jugador amarillo': 'Yellow player wins',
-  'Nadie ha conseguido conectar 4 fichas.': 'Nobody managed to connect 4 pieces.',
+  'Nadie ha conseguido conectar 4 fichas.':
+      'Nobody managed to connect 4 pieces.',
   '2 JUGADORES': '2 PLAYERS',
   'La máquina está pensando...': 'The computer is thinking...',
   'La ficha está cayendo...': 'The piece is falling...',
@@ -1080,28 +1348,36 @@ const Map<String, String> uiEnExact = {
   '1 y 2': '1 & 2',
   '1 Y 2': '1 & 2',
   'Tus acciones': 'Your actions',
-  'Puedes pegar una lista completa con cientos de acciones y añadirlas todas de golpe.': 'You can paste a full list with hundreds of actions and add them all at once.',
+  'Puedes pegar una lista completa con cientos de acciones y añadirlas todas de golpe.':
+      'You can paste a full list with hundreds of actions and add them all at once.',
   'Jugador 1': 'Player 1',
-  'La acción empieza con una persona como jugador 1.': 'The action starts with one person as Player 1.',
+  'La acción empieza con una persona como jugador 1.':
+      'The action starts with one person as Player 1.',
   'Jugador 2': 'Player 2',
   'Lee la acción': 'Read the action',
-  'Ej: Jugador 1 elige un reto para Jugador 2': 'Example: Player 1 chooses a challenge for Player 2',
+  'Ej: Jugador 1 elige un reto para Jugador 2':
+      'Example: Player 1 chooses a challenge for Player 2',
   'Eliminar acción': 'Delete action',
-  'Jugador 1...\nJugador 2...\nLos dos jugadores...': 'Player 1...\nPlayer 2...\nBoth players...',
+  'Jugador 1...\nJugador 2...\nLos dos jugadores...':
+      'Player 1...\nPlayer 2...\nBoth players...',
   'IMPORTAR ACCIONES': 'IMPORT ACTIONS',
   'TUS ACCIONES': 'YOUR ACTIONS',
   'LISTA DE ACCIONES': 'ACTION LIST',
-  'Añade una acción o importa una lista completa': 'Add an action or import a full list',
+  'Añade una acción o importa una lista completa':
+      'Add an action or import a full list',
   'Añade tus acciones para empezar': 'Add your actions to start',
   'ACCIONES RESTANTES': 'ACTIONS LEFT',
   'Ronda 1 · Describir': 'Round 1 · Describe',
   'Ronda 2 · Mímica': 'Round 2 · Mime',
   'Ronda 3 · Sonidos': 'Round 3 · Sounds',
-  'Describe la palabra hablando, pero sin decirla.': 'Describe the word without saying it.',
-  'Solo sonidos. Nada de palabras ni mímica completa.': 'Sounds only. No words or full mime.',
+  'Describe la palabra hablando, pero sin decirla.':
+      'Describe the word without saying it.',
+  'Solo sonidos. Nada de palabras ni mímica completa.':
+      'Sounds only. No words or full mime.',
   'Primero crea los equipos': 'Create the teams first',
   'Crea al menos 2 equipos': 'Create at least 2 teams',
-  'Todos los jugadores tienen que estar en un equipo': 'Every player must be on a team',
+  'Todos los jugadores tienen que estar en un equipo':
+      'Every player must be on a team',
   'Necesitas al menos 8 palabras': 'You need at least 8 words',
   'describe la palabra': 'describe the word',
   'PALABRAS APP': 'APP WORDS',
@@ -1109,44 +1385,57 @@ const Map<String, String> uiEnExact = {
   'Sin jugadores': 'No players',
   'DESCRIBE LA PALABRA': 'DESCRIBE THE WORD',
   'Cread equipos': 'Create teams',
-  'Añadid jugadores, cread equipos y asignad a cada persona a un equipo.': 'Add players, create teams, and assign each person to a team.',
+  'Añadid jugadores, cread equipos y asignad a cada persona a un equipo.':
+      'Add players, create teams, and assign each person to a team.',
   'Elegid palabras': 'Choose words',
-  'Podéis usar palabras de la app o escribir vuestra propia lista.': 'Use the app’s words or write your own list.',
+  'Podéis usar palabras de la app o escribir vuestra propia lista.':
+      'Use the app’s words or write your own list.',
   'Ronda 1': 'Round 1',
-  'Describe palabras hablando, pero sin decir la palabra exacta.': 'Describe words without saying the exact word.',
+  'Describe palabras hablando, pero sin decir la palabra exacta.':
+      'Describe words without saying the exact word.',
   'Ronda 2': 'Round 2',
   'Ronda 3': 'Round 3',
-  'Cada palabra acertada suma 1 punto. Gana el equipo con más puntos.': 'Each correct word earns 1 point. The team with the most points wins.',
+  'Cada palabra acertada suma 1 punto. Gana el equipo con más puntos.':
+      'Each correct word earns 1 point. The team with the most points wins.',
   'Número de equipos': 'Number of teams',
   'Asignar jugadores': 'Assign players',
   'EMPIEZA': 'STARTS',
   'JUGAR': 'PLAY',
   'El clásico de siempre': 'The all-time classic',
-  'Toca un jugador para cambiarlo de equipo': 'Tap a player to move them to another team',
+  'Toca un jugador para cambiarlo de equipo':
+      'Tap a player to move them to another team',
   'Equipo': 'Team',
   'Palabras y tiempo': 'Words and time',
-  'Una palabra por línea\nPerro\nAvión\nPizza': 'One word per line\nDog\nPlane\nPizza',
+  'Una palabra por línea\nPerro\nAvión\nPizza':
+      'One word per line\nDog\nPlane\nPizza',
   'Segundos por turno': 'Seconds per turn',
   '3 RONDAS': '3 ROUNDS',
   'EMPEZAR TURNO': 'START TURN',
   'Palabras': 'Words',
   'juego completado': 'game completed',
   'ronda completada': 'round completed',
-  'Las palabras acertadas pasan ahora a la ronda de mímica.': 'Correctly guessed words now move to the mime round.',
-  'Las mismas palabras pasan ahora a la ronda de sonidos.': 'The same words now move to the sounds round.',
+  'Las palabras acertadas pasan ahora a la ronda de mímica.':
+      'Correctly guessed words now move to the mime round.',
+  'Las mismas palabras pasan ahora a la ronda de sonidos.':
+      'The same words now move to the sounds round.',
   'VER GANADOR': 'VIEW WINNER',
   'SIGUIENTE RONDA': 'NEXT ROUND',
   'La partida ha terminado': 'The game is over',
   'EQUIPO GANADOR': 'WINNING TEAM',
   'LA ASAMBLEA': 'THE ASSEMBLY',
-  'La izquierda gana aprobando 5 leyes de izquierda o eliminando al Líder Oculto.': 'The Left wins by passing 5 Left laws or eliminating the Hidden Leader.',
-  'La derecha gana aprobando 6 leyes de derecha o haciendo que el Líder Oculto llegue al poder.': 'The Right wins by passing 6 Right laws or putting the Hidden Leader in power.',
+  'La izquierda gana aprobando 5 leyes de izquierda o eliminando al Dictador.':
+      'The Left wins by passing 5 Left laws or eliminating the Dictator.',
+  'La derecha gana aprobando 6 leyes de derecha o haciendo que el Dictador llegue al poder.':
+      'The Right wins by passing 6 Right laws or putting the Dictator in power.',
   'Presidente y portavoz': 'President and Speaker',
   'Leyes': 'Laws',
-  'El presidente roba 3 leyes y descarta 1. Después el portavoz recibe 2 y aprueba 1.': 'The President draws 3 laws and discards 1. The Speaker then receives 2 and passes 1.',
-  'Cuando haya que pasar el móvil, usa el botón del ojo para ocultar las cartas.': 'When passing the phone, use the eye button to hide the cards.',
+  'El presidente roba 3 leyes y descarta 1. Después el portavoz recibe 2 y aprueba 1.':
+      'The President draws 3 laws and discards 1. The Speaker then receives 2 and passes 1.',
+  'Cuando haya que pasar el móvil, usa el botón del ojo para ocultar las cartas.':
+      'When passing the phone, use the eye button to hide the cards.',
   'Ley aleatoria': 'Random law',
-  'También puedes sacar una ley aleatoria sin votación ni contador de gobiernos fallidos.': 'You can also draw a random law without a vote or failed-government counter.',
+  'También puedes sacar una ley aleatoria sin votación ni contador de gobiernos fallidos.':
+      'You can also draw a random law without a vote or failed-government counter.',
   'barcelona\nmedianoche': 'barcelona\nmidnight',
   'derecha': 'right',
   'ronda': 'round',
@@ -1222,4 +1511,30 @@ const Map<String, String> uiEnExact = {
   'Payaso': 'Clown',
   'Maleta': 'Suitcase',
   'Delfín': 'Dolphin',
+  // Revisión de diciembre: 4 en raya y Animales Profesionales.
+  'MODO': 'MODE',
+  'DIFICULTAD': 'DIFFICULTY',
+  'dificultad': 'difficulty',
+  '2 jugadores': '2 players',
+  'Rojo contra amarillo en el mismo móvil':
+      'Red against yellow on the same phone',
+  'VS máquina': 'VS computer',
+  'Juegas con las rojas': 'You play red',
+  'Fácil': 'Easy',
+  'Normal': 'Normal',
+  'Difícil': 'Hard',
+  'Media': 'Medium',
+  'Se despista a menudo': 'Often gets distracted',
+  'Piensa unas jugadas y a veces falla':
+      'Thinks a few moves ahead and sometimes slips',
+  'No perdona ni una': 'Never lets one slide',
+  'Toca una columna': 'Tap a column',
+  'La máquina piensa…': 'The computer is thinking…',
+  'La ficha cae…': 'The disc is dropping…',
+  'Espera a la máquina': 'Wait for the computer',
+  'ANIMALES': 'ANIMALS',
+  'PROFESIONES': 'JOBS',
+  'LISTO': 'DONE',
+  'Elige por separado lo difícil que es la mímica del animal y la de la profesión.':
+      'Choose separately how hard the animal and the job are to act out.',
 };

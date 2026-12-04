@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import '../data/barcelonamedianoche_data.dart';
 import '../widgets/cubo_dialog.dart';
 import '../widgets/cubo_secret_reveal.dart';
@@ -84,7 +85,17 @@ class _BarcelonaMedianocheScreenState extends State<BarcelonaMedianocheScreen> {
       if (!mounted) return;
       _showInvitationDialog();
     });
+    _loadLastPlayers();
   }
+
+  Future<void> _loadLastPlayers() async {
+    final saved = await LastPlayers.load();
+    if (!mounted || saved.isEmpty || game.players.isNotEmpty) return;
+    setState(() => game.setPlayersFromNames(saved.take(_maxPlayers).toList()));
+  }
+
+  void _saveLastPlayers() =>
+      LastPlayers.save([for (final p in game.players) p.name]);
 
   @override
   void dispose() {
@@ -264,6 +275,7 @@ class _BarcelonaMedianocheScreenState extends State<BarcelonaMedianocheScreen> {
       game.setPlayersFromNames(names);
       namesController.clear();
     });
+    _saveLastPlayers();
   }
 
   void _removeSetupPlayer(int index) {
@@ -276,6 +288,7 @@ class _BarcelonaMedianocheScreenState extends State<BarcelonaMedianocheScreen> {
     setState(() {
       game.setPlayersFromNames(names);
     });
+    _saveLastPlayers();
   }
 
   Widget _buildCurrentPhase() {
@@ -294,6 +307,22 @@ class _BarcelonaMedianocheScreenState extends State<BarcelonaMedianocheScreen> {
   }
 
   int _setupStep = 0;
+
+  /// «Atrás» retrocede un paso: partida → configuración (pidiendo
+  /// confirmación si está en marcha) → paso anterior de la configuración.
+  Future<void> _atras() async {
+    if (game.phase == BmPhase.setup) {
+      if (_setupStep > 0) setState(() => _setupStep--);
+      return;
+    }
+    if (game.phase != BmPhase.ended) {
+      final salir = await confirmarVolverAConfiguracion(context);
+      if (!salir || !mounted) return;
+    }
+    setState(() {
+      game.setPlayersFromNames([for (final p in game.players) p.name]);
+    });
+  }
 
   void _goToSetupStep(int step) {
     if (step > _setupStep && !game.canStart) {
@@ -649,7 +678,10 @@ class _BarcelonaMedianocheScreenState extends State<BarcelonaMedianocheScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: game.phase == BmPhase.setup && _setupStep == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboBackground(
         halo: CuboHalo.topLeft,
@@ -662,6 +694,7 @@ class _BarcelonaMedianocheScreenState extends State<BarcelonaMedianocheScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

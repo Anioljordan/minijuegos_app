@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/escala_data.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
+import '../widgets/escala_result_widgets.dart';
 import '../widgets/escala_picker_sheet.dart';
 
 class EscalaScreen extends StatefulWidget {
@@ -63,6 +66,9 @@ class _EscalaScreenState extends State<EscalaScreen> {
 
   int fase = 0;
 
+  /// El jugador 1 destapa la posición secreta con el ojo.
+  bool _secretoVisible = false;
+
   @override
   void initState() {
     super.initState();
@@ -81,9 +87,21 @@ class _EscalaScreenState extends State<EscalaScreen> {
     super.dispose();
   }
 
+  /// Escalas de la app que ya han salido en partidas recientes.
+  NoRepeatBag? _bolsa;
+
+  static String _idEscala(Map<String, String> e) =>
+      '${e['izquierda']}|${e['derecha']}';
+
+  Map<String, String> _escalaAleatoria() =>
+      _bolsa?.pick<Map<String, String>>(escalasJuego, idOf: _idEscala) ??
+      escalasJuego[random.nextInt(escalasJuego.length)];
+
   Future<void> inicializarPantalla() async {
     await cargarEscalasGuardadas();
+    _bolsa = await NoRepeatBag.load('escala');
 
+    // Solo es la escala de partida: no cuenta como usada hasta que se elige.
     escalaActual = escalasJuego[random.nextInt(escalasJuego.length)];
     valorReal = random.nextInt(101);
     valorAdivinado = 50;
@@ -145,6 +163,12 @@ class _EscalaScreenState extends State<EscalaScreen> {
     setState(() {});
   }
 
+  bool get _escalaActualGuardada => escalasGuardadas.any(
+    (e) =>
+        e['izquierda'] == escalaActual['izquierda'] &&
+        e['derecha'] == escalaActual['derecha'],
+  );
+
   void nuevaRondaMismaEscala() {
     setState(() {
       valorReal = random.nextInt(101);
@@ -152,7 +176,21 @@ class _EscalaScreenState extends State<EscalaScreen> {
       respuestaJugador1 = '';
       respuestaController.clear();
       fase = 1;
+      _secretoVisible = false;
     });
+  }
+
+  /// «Atrás» retrocede un paso: adivinar → jugador 1; desde el jugador 1 o
+  /// el resultado vuelve a elegir escala.
+  void _atras() {
+    if (fase == 3) {
+      setState(() {
+        fase = 1;
+        _secretoVisible = false;
+      });
+    } else {
+      volverAElegirEscala();
+    }
   }
 
   void volverAElegirEscala() {
@@ -169,17 +207,19 @@ class _EscalaScreenState extends State<EscalaScreen> {
 
   void usarEscalaAleatoria() {
     setState(() {
-      escalaActual = escalasJuego[random.nextInt(escalasJuego.length)];
+      escalaActual = _escalaAleatoria();
       escalaActualEsPersonalizada = false;
       valorReal = random.nextInt(101);
       valorAdivinado = 50;
       respuestaJugador1 = '';
       respuestaController.clear();
       fase = 1;
+      _secretoVisible = false;
     });
   }
 
   void usarEscalaElegida(Map<String, String> escala) {
+    _bolsa?.markUsed(_idEscala(escala));
     setState(() {
       escalaActual = escala;
       escalaActualEsPersonalizada = false;
@@ -188,6 +228,7 @@ class _EscalaScreenState extends State<EscalaScreen> {
       respuestaJugador1 = '';
       respuestaController.clear();
       fase = 1;
+      _secretoVisible = false;
     });
   }
 
@@ -210,6 +251,7 @@ class _EscalaScreenState extends State<EscalaScreen> {
       respuestaJugador1 = '';
       respuestaController.clear();
       fase = 1;
+      _secretoVisible = false;
     });
   }
 
@@ -222,12 +264,7 @@ class _EscalaScreenState extends State<EscalaScreen> {
       respuestaJugador1 = '';
       respuestaController.clear();
       fase = 1;
-    });
-  }
-
-  void pasarAEscribirRespuesta() {
-    setState(() {
-      fase = 2;
+      _secretoVisible = false;
     });
   }
 
@@ -263,14 +300,6 @@ class _EscalaScreenState extends State<EscalaScreen> {
     return 0;
   }
 
-  String interpretarLado(int valor) {
-    if (valor < 20) return 'muy hacia la izquierda';
-    if (valor < 40) return 'tirando a la izquierda';
-    if (valor <= 60) return 'bastante al centro';
-    if (valor <= 80) return 'tirando a la derecha';
-    return 'muy hacia la derecha';
-  }
-
   ButtonStyle mainButtonStyle({Color color = CuboColors.white}) {
     final foreground = color == CuboColors.blue || color == CuboColors.alert
         ? CuboColors.white
@@ -302,19 +331,13 @@ class _EscalaScreenState extends State<EscalaScreen> {
     );
   }
 
-  static const List<String> _pasosFase = [
-    'Jugador 1',
-    'Escribe pista',
-    'Jugador 2',
-    'Resultado',
-  ];
-
-  static const List<IconData> _iconosFase = [
-    Icons.visibility_rounded,
-    Icons.edit_rounded,
-    Icons.touch_app_rounded,
-    Icons.emoji_events_rounded,
-  ];
+  /// Fases de juego visibles (la 2 ya no existe: el jugador 1 ve la
+  /// posición y escribe la pista en la misma pantalla).
+  static const Map<int, (String, IconData)> _pasosFase = {
+    1: ('Jugador 1', Icons.visibility_rounded),
+    3: ('Jugador 2', Icons.touch_app_rounded),
+    4: ('Resultado', Icons.emoji_events_rounded),
+  };
 
   Widget buildTopBar({required bool compact}) {
     final enJuego = fase > 0;
@@ -327,7 +350,7 @@ class _EscalaScreenState extends State<EscalaScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             CuboCircleButton(
               icon: Icons.question_mark_rounded,
@@ -347,13 +370,16 @@ class _EscalaScreenState extends State<EscalaScreen> {
           SizedBox(height: compact ? 10 : 14),
           Row(
             children: [
-              CuboProgressDots(total: 4, current: fase - 1),
+              CuboProgressDots(
+                total: _pasosFase.length,
+                current: _pasosFase.keys.toList().indexOf(fase),
+              ),
               const Spacer(),
               Flexible(
                 flex: 3,
                 child: CuboStatusChip(
-                  _pasosFase[fase - 1],
-                  icon: _iconosFase[fase - 1],
+                  _pasosFase[fase]!.$1,
+                  icon: _pasosFase[fase]!.$2,
                 ),
               ),
             ],
@@ -482,10 +508,11 @@ class _EscalaScreenState extends State<EscalaScreen> {
                 color: CuboColors.white.withValues(alpha: 0.7),
                 size: 20,
               ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 40),
         filled: true,
         fillColor: CuboColors.whiteA(0.12),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
+          horizontal: 12,
           vertical: 16,
         ),
         enabledBorder: const OutlineInputBorder(
@@ -607,87 +634,6 @@ class _EscalaScreenState extends State<EscalaScreen> {
     );
   }
 
-  void mostrarDialogoFinRonda() {
-    showCuboDialog(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-          decoration: CuboDecorations.dialog(),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const CuboDialogHeader(title: 'ronda', icon: Icons.flag_rounded),
-
-              const SizedBox(height: 18),
-
-              buildScaleEnds(),
-
-              const SizedBox(height: 16),
-
-              buildFancyButton(
-                text: 'Seguir con esta escala',
-                icon: Icons.refresh_rounded,
-                onPressed: () {
-                  Navigator.pop(context);
-                  nuevaRondaMismaEscala();
-                },
-              ),
-
-              const SizedBox(height: 10),
-
-              OutlinedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  volverAElegirEscala();
-                },
-                style: secondaryButtonStyle(),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text(
-                    'CAMBIAR ESCALA',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-              ),
-
-              if (escalaActualEsPersonalizada) ...[
-                const SizedBox(height: 10),
-                OutlinedButton(
-                  onPressed: () async {
-                    Navigator.pop(context);
-                    await guardarEscalaActual();
-                    if (!mounted) return;
-                    mostrarDialogoFinRonda();
-                  },
-                  style: secondaryButtonStyle(),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      'GUARDAR ESCALA',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   double _valorDesdePosicion(Offset position, Size size) {
     final center = Offset(size.width / 2, size.height - 10);
 
@@ -774,34 +720,8 @@ class _EscalaScreenState extends State<EscalaScreen> {
     );
   }
 
-  Widget buildPositionPill(int valor) {
-    final compact = _isCompactScreen;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 16 : 20,
-        vertical: compact ? 7 : 9,
-      ),
-      decoration: BoxDecoration(
-        color: CuboColors.white,
-        borderRadius: BorderRadius.circular(99),
-        boxShadow: CuboShadows.soft,
-      ),
-      child: Text(
-        'POSICIÓN $valor',
-        maxLines: 1,
-        style: TextStyle(
-          color: CuboColors.blueInk,
-          fontSize: compact ? 14 : 16,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.6,
-        ),
-      ),
-    );
-  }
-
   Widget buildMedidorSemicircular({
     int? valor,
-    required bool mostrarNumero,
     int? valorSecundario,
     bool mostrarZonasPuntuacion = false,
     int? centroZonas,
@@ -834,61 +754,40 @@ class _EscalaScreenState extends State<EscalaScreen> {
                 });
               }
 
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: interactivo
-                    ? (details) => actualizar(details.localPosition)
-                    : null,
-                onPanStart: interactivo
-                    ? (details) => actualizar(details.localPosition)
-                    : null,
-                onPanUpdate: interactivo
-                    ? (details) => actualizar(details.localPosition)
-                    : null,
-                child: CustomPaint(
-                  size: gaugeSize,
-                  painter: NeedleGaugePainter(
-                    valorPrincipal: valor?.toDouble(),
-                    valorSecundario: valorSecundario?.toDouble(),
-                    mostrarZonasPuntuacion: mostrarZonasPuntuacion,
-                    centroZonas: (centroZonas ?? valor ?? valorSecundario ?? 50)
-                        .toDouble(),
-                    marcaReal: marcaReal?.toDouble(),
-                  ),
+              final painted = CustomPaint(
+                size: gaugeSize,
+                painter: NeedleGaugePainter(
+                  valorPrincipal: valor?.toDouble(),
+                  valorSecundario: valorSecundario?.toDouble(),
+                  mostrarZonasPuntuacion: mostrarZonasPuntuacion,
+                  centroZonas: (centroZonas ?? valor ?? valorSecundario ?? 50)
+                      .toDouble(),
+                  marcaReal: marcaReal?.toDouble(),
                 ),
+              );
+              if (!interactivo) return painted;
+
+              // El arrastre se queda el gesto en cuanto el dedo toca el
+              // medidor, así la pantalla no hace scroll al mover la aguja.
+              return RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  _EagerPanGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        _EagerPanGestureRecognizer
+                      >(_EagerPanGestureRecognizer.new, (recognizer) {
+                        recognizer.onDown = (d) => actualizar(d.localPosition);
+                        recognizer.onUpdate = (d) =>
+                            actualizar(d.localPosition);
+                      }),
+                },
+                child: painted,
               );
             },
           ),
         ),
         SizedBox(height: compact ? 10 : 14),
         buildScaleEnds(),
-        if (interactivo) ...[
-          SizedBox(height: compact ? 10 : 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.swipe_rounded,
-                color: CuboColors.white.withValues(alpha: 0.55),
-                size: compact ? 15 : 17,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'ARRASTRA LA AGUJA',
-                maxLines: 1,
-                softWrap: false,
-                style: CuboText.chip(
-                  color: CuboColors.white.withValues(alpha: 0.55),
-                  size: compact ? 10 : 11,
-                ),
-              ),
-            ],
-          ),
-        ],
-        if (mostrarNumero && valor != null) ...[
-          SizedBox(height: compact ? 10 : 14),
-          buildPositionPill(valor),
-        ],
       ],
     );
   }
@@ -904,48 +803,26 @@ class _EscalaScreenState extends State<EscalaScreen> {
     usarEscalaElegida(elegida);
   }
 
-  Widget buildRandomScaleCard() => buildOptionCard(
-    title: 'Escala aleatoria',
-    subtitle: 'Una escala sorpresa de la app',
-    icon: Icons.casino_rounded,
-    trailingIcon: Icons.play_arrow_rounded,
-    onTap: usarEscalaAleatoria,
-    primary: true,
-  );
-
-  Widget buildPickScaleCard() => buildOptionCard(
-    title: 'Elegir escala',
-    subtitle: 'Filtra por categoría y escoge',
-    icon: Icons.format_list_bulleted_rounded,
-    trailingIcon: Icons.chevron_right_rounded,
-    onTap: abrirSelectorEscalas,
-    primary: false,
-  );
-
-  /// Tarjeta de opción de cristal; la [primary] lleva el acento en el icono
-  /// y en el botón.
-  Widget buildOptionCard({
-    required String title,
-    required String subtitle,
+  /// Ficha grande y cuadrada de la pantalla de elegir escala: un icono y
+  /// una palabra.
+  Widget buildOptionTile({
+    required String label,
     required IconData icon,
-    required IconData trailingIcon,
     required VoidCallback onTap,
     required bool primary,
   }) {
     final compact = _isCompactScreen;
-    final iconBox = compact ? 50.0 : 58.0;
-    const ink = CuboColors.white;
-
     return CuboPressable(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(compact ? 14 : 18),
+        height: compact ? 132 : 158,
         decoration: CuboDecorations.glassRaised(radius: CuboRadii.lg),
-        child: Row(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: iconBox,
-              height: iconBox,
+              width: compact ? 60 : 70,
+              height: compact ? 60 : 70,
               decoration: BoxDecoration(
                 color: primary ? CuboColors.chill : CuboColors.whiteA(0.14),
                 borderRadius: CuboRadii.mdAll,
@@ -953,47 +830,16 @@ class _EscalaScreenState extends State<EscalaScreen> {
               child: Icon(
                 icon,
                 color: primary ? CuboColors.blueInk : CuboColors.white,
-                size: compact ? 28 : 32,
+                size: compact ? 32 : 38,
               ),
             ),
-            SizedBox(width: compact ? 12 : 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: CuboText.label(size: compact ? 18 : 20, color: ink),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: ink.withValues(alpha: 0.65),
-                      fontSize: compact ? 12 : 13,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: primary ? CuboColors.chill : CuboColors.whiteA(0.16),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                trailingIcon,
-                color: primary ? CuboColors.blueInk : CuboColors.white,
-                size: 24,
+            SizedBox(height: compact ? 10 : 14),
+            Text(
+              label,
+              maxLines: 1,
+              style: CuboText.label(
+                size: compact ? 17 : 19,
+                color: CuboColors.white,
               ),
             ),
           ],
@@ -1099,151 +945,116 @@ class _EscalaScreenState extends State<EscalaScreen> {
     );
   }
 
+  /// Elegir escala: arriba «crea la tuya» y las guardadas; abajo, a mano,
+  /// las dos fichas grandes (aleatoria y elegir).
   Widget buildPantallaElegirEscala() {
     final compact = _isCompactScreen;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: compact ? 8 : 14),
-        CuboEntrance(child: buildRandomScaleCard()),
-        SizedBox(height: compact ? 10 : 12),
-        CuboEntrance(index: 1, child: buildPickScaleCard()),
-        SizedBox(height: compact ? 14 : 20),
-        CuboEntrance(index: 1, child: buildDividerText('o crea la tuya')),
-        SizedBox(height: compact ? 14 : 20),
-        CuboEntrance(
-          index: 2,
-          child: buildGlassCard(
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(top: compact ? 8 : 14, bottom: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    CuboIconCircle(
-                      icon: Icons.tune_rounded,
-                      size: compact ? 34 : 38,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Escala personalizada',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: CuboText.label(
-                          size: compact ? 17 : 19,
-                          color: CuboColors.white,
+                CuboEntrance(index: 1, child: buildDividerText('crea la tuya')),
+                SizedBox(height: compact ? 12 : 16),
+                CuboEntrance(
+                  index: 2,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: buildCustomField(
+                          controller: izquierdaController,
+                          label: 'Izquierda',
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Ejemplo: “Comida buenísima” ↔ “Comida horrible”',
-                  style: TextStyle(
-                    color: CuboColors.white.withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: buildCustomField(
+                          controller: derechaController,
+                          label: 'Derecha',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      CuboPressable(
+                        onTap: usarEscalaPersonalizada,
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          decoration: const BoxDecoration(
+                            color: CuboColors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: CuboColors.blueInk,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                buildCustomField(
-                  controller: izquierdaController,
-                  label: 'Extremo izquierdo',
-                  icon: Icons.west_rounded,
-                ),
-                const SizedBox(height: 10),
-                buildCustomField(
-                  controller: derechaController,
-                  label: 'Extremo derecho',
-                  icon: Icons.east_rounded,
-                ),
-                const SizedBox(height: 14),
-                buildFancyButton(
-                  text: 'Usar esta escala',
-                  icon: Icons.play_arrow_rounded,
-                  onPressed: usarEscalaPersonalizada,
-                ),
+                if (escalasGuardadas.isNotEmpty) ...[
+                  SizedBox(height: compact ? 18 : 24),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.bookmark_rounded,
+                        color: CuboColors.whiteA(0.7),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(height: 1.5, color: CuboColors.whiteA(0.22)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  for (var i = 0; i < escalasGuardadas.length; i++)
+                    buildSavedScaleTile(escalasGuardadas[i], i + 3),
+                ],
               ],
             ),
           ),
         ),
-        if (escalasGuardadas.isNotEmpty) ...[
-          SizedBox(height: compact ? 16 : 22),
-          Row(
+        SizedBox(height: compact ? 10 : 14),
+        CuboEntrance(
+          index: 3,
+          child: Row(
             children: [
-              const Icon(
-                Icons.bookmark_rounded,
-                color: CuboColors.white,
-                size: 18,
+              Expanded(
+                child: buildOptionTile(
+                  label: 'Aleatoria',
+                  icon: Icons.casino_rounded,
+                  onTap: usarEscalaAleatoria,
+                  primary: true,
+                ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                'Guardadas',
-                style: CuboText.label(size: 16, color: CuboColors.white),
+              SizedBox(width: compact ? 10 : 12),
+              Expanded(
+                child: buildOptionTile(
+                  label: 'Elegir',
+                  icon: Icons.format_list_bulleted_rounded,
+                  onTap: abrirSelectorEscalas,
+                  primary: false,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          for (var i = 0; i < escalasGuardadas.length; i++)
-            buildSavedScaleTile(escalasGuardadas[i], i + 3),
-        ],
+        ),
       ],
     );
   }
 
+  /// Jugador 1: destapa la posición secreta con el ojo (con las zonas de
+  /// puntos alrededor) y escribe la pista en la misma pantalla.
   Widget buildPantallaInicioJugador1() {
     final compact = _isCompactScreen;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        buildGlassCard(
-          fill: true,
-          child: Column(
-            children: [
-              const CuboStatusChip(
-                'Que no mire el jugador 2',
-                icon: Icons.visibility_off_rounded,
-              ),
-              SizedBox(height: compact ? 10 : 14),
-              Text(
-                'Mira la posición secreta y piensa una respuesta.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: CuboColors.white.withValues(alpha: 0.75),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: compact ? 12 : 16),
-              buildMedidorSemicircular(valor: valorReal, mostrarNumero: true),
-              SizedBox(height: compact ? 10 : 14),
-              Text(
-                'Tu posición está ${interpretarLado(valorReal)}.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: CuboColors.white,
-                  fontSize: compact ? 16 : 18,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: compact ? 14 : 18),
-        buildFancyButton(
-          text: 'Continuar',
-          icon: Icons.arrow_forward_rounded,
-          onPressed: pasarAEscribirRespuesta,
-        ),
-      ],
-    );
-  }
-
-  Widget buildPantallaRespuesta() {
-    final compact = _isCompactScreen;
+    final ojoGrande = compact ? 72.0 : 84.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1253,42 +1064,58 @@ class _EscalaScreenState extends State<EscalaScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
+              Stack(
+                alignment: Alignment.topCenter,
                 children: [
-                  CuboIconCircle(
-                    icon: Icons.lightbulb_rounded,
-                    size: compact ? 34 : 38,
+                  buildMedidorSemicircular(
+                    valor: _secretoVisible ? valorReal : null,
+                    mostrarZonasPuntuacion: _secretoVisible,
+                    centroZonas: valorReal,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Escribe una pista que encaje con la posición o déjala vacía.',
-                      style: TextStyle(
-                        color: CuboColors.white.withValues(alpha: 0.82),
-                        fontSize: 13,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
+                  if (!_secretoVisible)
+                    Padding(
+                      padding: EdgeInsets.only(top: compact ? 46 : 70),
+                      child: CuboPressable(
+                        onTap: () => setState(() => _secretoVisible = true),
+                        child: Container(
+                          width: ojoGrande,
+                          height: ojoGrande,
+                          decoration: BoxDecoration(
+                            color: CuboColors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: CuboShadows.soft,
+                          ),
+                          child: Icon(
+                            Icons.visibility_rounded,
+                            color: CuboColors.blueInk,
+                            size: ojoGrande * 0.46,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: CuboCircleButton(
+                        icon: Icons.visibility_off_rounded,
+                        size: compact ? 40 : 44,
+                        onTap: () => setState(() => _secretoVisible = false),
                       ),
                     ),
-                  ),
                 ],
               ),
               SizedBox(height: compact ? 14 : 18),
-              // El jugador 1 sigue viendo la posición mientras escribe.
-              buildMedidorSemicircular(valor: valorReal, mostrarNumero: false),
-              SizedBox(height: compact ? 14 : 18),
               buildCustomField(
                 controller: respuestaController,
-                label: 'Tu respuesta',
-                maxLines: 2,
-                icon: Icons.edit_rounded,
+                label: 'Tu pista',
+                icon: Icons.lightbulb_rounded,
               ),
             ],
           ),
         ),
         SizedBox(height: compact ? 14 : 18),
         buildFancyButton(
-          text: 'Confirmar respuesta',
+          text: 'Listo',
           icon: Icons.check_rounded,
           onPressed: confirmarRespuesta,
         ),
@@ -1296,8 +1123,10 @@ class _EscalaScreenState extends State<EscalaScreen> {
     );
   }
 
+  /// Jugador 2: la pista en grande y la aguja para arrastrar.
   Widget buildPantallaAdivinar() {
     final compact = _isCompactScreen;
+    final sinPista = respuestaJugador1.isEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1306,43 +1135,40 @@ class _EscalaScreenState extends State<EscalaScreen> {
           fill: true,
           child: Column(
             children: [
-              Text(
-                '¿Dónde crees que estaba la respuesta?',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: CuboColors.white.withValues(alpha: 0.75),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: compact ? 10 : 14),
               CuboCardSwitcher(
                 child: CuboHeroCard(
                   key: ValueKey('pista-$valorReal-$respuestaJugador1'),
-                  chip: 'Jugador 1',
-                  chipIcon: Icons.lightbulb_rounded,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-                  child: Text(
-                    respuestaJugador1.isEmpty
-                        ? 'SIN PISTA'
-                        : '"$respuestaJugador1"',
-                    textAlign: TextAlign.center,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: CuboColors.blueInk,
-                      fontSize: compact ? 21 : 25,
-                      height: 1.08,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                    ),
+                  padding: EdgeInsets.fromLTRB(16, compact ? 14 : 18, 16, 18),
+                  child: Column(
+                    children: [
+                      Icon(
+                        sinPista
+                            ? Icons.lightbulb_outline_rounded
+                            : Icons.lightbulb_rounded,
+                        color: CuboColors.fiesta,
+                        size: compact ? 26 : 30,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        sinPista ? '—' : respuestaJugador1,
+                        textAlign: TextAlign.center,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: CuboColors.blueInk,
+                          fontSize: compact ? 23 : 27,
+                          height: 1.08,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              SizedBox(height: compact ? 12 : 16),
+              SizedBox(height: compact ? 14 : 20),
               buildMedidorSemicircular(
                 valor: valorAdivinado.round(),
-                mostrarNumero: true,
                 interactivo: true,
               ),
             ],
@@ -1358,55 +1184,8 @@ class _EscalaScreenState extends State<EscalaScreen> {
     );
   }
 
-  Widget buildStatTile(String label, String value, IconData icon) {
-    final compact = _isCompactScreen;
-
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: compact ? 10 : 12,
-          horizontal: 6,
-        ),
-        decoration: CuboDecorations.glass(radius: CuboRadii.md),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: CuboColors.white.withValues(alpha: 0.7),
-              size: 18,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                color: CuboColors.white,
-                fontSize: compact ? 20 : 24,
-                height: 1,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                tr(label).toUpperCase(),
-                maxLines: 1,
-                style: CuboText.chip(
-                  color: CuboColors.white.withValues(alpha: 0.7),
-                  size: 10,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget buildPantallaResultado() {
     final compact = _isCompactScreen;
-    final diferencia = calcularDiferencia();
     final puntos = calcularPuntos();
     final Color resultColor;
     final IconData resultIcon;
@@ -1437,8 +1216,6 @@ class _EscalaScreenState extends State<EscalaScreen> {
         resultMessage = 'LEJOS';
     }
 
-    final resultInk = Color.lerp(resultColor, Colors.black, 0.35)!;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1446,112 +1223,52 @@ class _EscalaScreenState extends State<EscalaScreen> {
           fill: true,
           child: Column(
             children: [
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  compact ? 14 : 18,
-                  18,
-                  compact ? 14 : 18,
-                ),
-                decoration: CuboDecorations.whiteCard(radius: CuboRadii.xl),
-                child: Row(
-                  children: [
-                    CuboIllustration(
-                      'escala',
-                      onBlue: false,
-                      size: compact ? 64 : 80,
-                      popIn: true,
-                    ),
-                    SizedBox(width: compact ? 12 : 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: resultColor.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(resultIcon, color: resultInk, size: 15),
-                                const SizedBox(width: 5),
-                                Flexible(
-                                  child: Text(
-                                    resultMessage,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: CuboText.chip(
-                                      color: resultInk,
-                                      size: 11,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            child: _singleLineResponsiveText(
-                              '$puntos ${puntos == 1 ? 'PUNTO' : 'PUNTOS'}',
-                              alignment: Alignment.centerLeft,
-                              style: TextStyle(
-                                color: CuboColors.blueInk,
-                                fontSize: compact ? 28 : 34,
-                                height: 1,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              EscalaPuntosBadge(
+                puntos: puntos,
+                color: resultColor,
+                icon: resultIcon,
+                mensaje: resultMessage,
+                distancia: calcularDiferencia(),
+                compact: compact,
               ),
-              SizedBox(height: compact ? 14 : 18),
+              SizedBox(height: compact ? 10 : 16),
               buildMedidorSemicircular(
                 valor: null,
-                mostrarNumero: false,
                 valorSecundario: valorAdivinado.round(),
                 mostrarZonasPuntuacion: true,
                 centroZonas: valorReal,
                 marcaReal: valorReal,
               ),
-              SizedBox(height: compact ? 12 : 16),
-              Row(
-                children: [
-                  buildStatTile('Real', '$valorReal', Icons.flag_rounded),
-                  const SizedBox(width: 8),
-                  buildStatTile(
-                    'Adivinada',
-                    '${valorAdivinado.round()}',
-                    Icons.touch_app_rounded,
-                  ),
-                  const SizedBox(width: 8),
-                  buildStatTile(
-                    'Diferencia',
-                    '$diferencia',
-                    Icons.straighten_rounded,
-                  ),
-                ],
-              ),
             ],
           ),
         ),
         SizedBox(height: compact ? 14 : 18),
-        buildFancyButton(
-          text: 'Terminar ronda',
-          icon: Icons.flag_rounded,
-          onPressed: mostrarDialogoFinRonda,
+        Row(
+          children: [
+            Expanded(
+              child: buildFancyButton(
+                text: 'Otra ronda',
+                icon: Icons.refresh_rounded,
+                onPressed: nuevaRondaMismaEscala,
+              ),
+            ),
+            if (escalaActualEsPersonalizada && !_escalaActualGuardada) ...[
+              const SizedBox(width: 10),
+              CuboCircleButton(
+                icon: Icons.bookmark_add_rounded,
+                size: compact ? 52 : 58,
+                tooltip: tr('Guardar escala'),
+                onTap: guardarEscalaActual,
+              ),
+            ],
+            const SizedBox(width: 10),
+            CuboCircleButton(
+              icon: Icons.swap_horiz_rounded,
+              size: compact ? 52 : 58,
+              tooltip: tr('Cambiar escala'),
+              onTap: volverAElegirEscala,
+            ),
+          ],
         ),
       ],
     );
@@ -1567,10 +1284,6 @@ class _EscalaScreenState extends State<EscalaScreen> {
 
       case 1:
         contenido = buildPantallaInicioJugador1();
-        break;
-
-      case 2:
-        contenido = buildPantallaRespuesta();
         break;
 
       case 3:
@@ -1613,23 +1326,17 @@ class _EscalaScreenState extends State<EscalaScreen> {
         );
       },
 
-      child: fase == 0
-          ? Align(
-              key: ValueKey(fase),
-              alignment: Alignment.topCenter,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: SizedBox(width: double.infinity, child: contenido),
-              ),
-            )
-          // Las fases de juego llenan el alto: tarjeta arriba, botón abajo.
-          : KeyedSubtree(key: ValueKey(fase), child: contenido),
+      // Todas las fases llenan el alto: contenido arriba, botones abajo.
+      child: KeyedSubtree(key: ValueKey(fase), child: contenido),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: fase == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.chill,
@@ -1672,7 +1379,17 @@ class _EscalaScreenState extends State<EscalaScreen> {
           ),
         ),
       ),
+    ),
     );
+  }
+}
+
+/// Arrastre que gana al scroll: acepta el gesto en cuanto el dedo baja.
+class _EagerPanGestureRecognizer extends PanGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
   }
 }
 

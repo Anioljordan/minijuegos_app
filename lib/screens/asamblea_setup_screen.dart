@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'asamblea_roles_screen.dart';
 import 'asamblea_board_screen.dart';
 import '../widgets/asamblea_rules_dialog.dart';
 import '../widgets/app_logo_button.dart';
+import '../widgets/cubo_dialog.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../widgets/cubo_setup_widgets.dart';
 
@@ -20,6 +22,31 @@ class AsambleaPlayer {
   AsambleaPlayer({required this.name, this.role, this.isAlive = true});
 }
 
+/// Jugadores de derecha según el total (sin contar al Dictador).
+int asambleaRightCount(int total) {
+  if (total <= 6) return 1;
+  if (total <= 8) return 2;
+  return 3;
+}
+
+/// Reparte los roles de una partida nueva. Los jugadores conservan su orden
+/// (es el orden en que se pasan el móvil para ver la carta); lo que se
+/// baraja son los roles, así el Dictador no sale siempre el primero.
+List<AsambleaPlayer> repartirRolesAsamblea(List<String> nombres) {
+  final total = nombres.length;
+  final numDerecha = asambleaRightCount(total);
+  final roles = <AsambleaRole>[
+    AsambleaRole.liderOculto,
+    for (int i = 0; i < numDerecha; i++) AsambleaRole.derecha,
+    for (int i = numDerecha + 1; i < total; i++) AsambleaRole.izquierda,
+  ]..shuffle(Random());
+
+  return [
+    for (int i = 0; i < total; i++)
+      AsambleaPlayer(name: nombres[i])..role = roles[i],
+  ];
+}
+
 class AsambleaSetupScreen extends StatefulWidget {
   const AsambleaSetupScreen({super.key});
 
@@ -28,7 +55,6 @@ class AsambleaSetupScreen extends StatefulWidget {
 }
 
 class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
-  static const String lastPlayersKey = 'asamblea_last_players';
   static const String savedGameKey = 'asamblea_partida_guardada';
 
   static const int minPlayers = 5;
@@ -66,141 +92,66 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     });
   }
 
+  /// Al entrar, los últimos jugadores ya están puestos. Solo se pregunta
+  /// algo si hay una partida a medias: continuarla o reiniciar.
   Future<void> _showStartupDialogIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
-    final hasSavedGame = prefs.getString(savedGameKey) != null;
-    final hasLastPlayers = prefs.getString(lastPlayersKey) != null;
+    final saved = prefs.getString(savedGameKey);
+    if (saved == null || !mounted) return;
 
-    if (!hasSavedGame && !hasLastPlayers) return;
-    if (!mounted) return;
+    // Si los jugadores han cambiado (p. ej. en otro juego), la partida
+    // guardada ya no sirve: se reinicia sin preguntar.
+    if (!_mismosJugadores(saved)) {
+      await prefs.remove(savedGameKey);
+      return;
+    }
 
-    await showCuboDialog(
+    final continuar = await showCuboDialog<bool>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-            decoration: CuboDecorations.dialog(),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const CuboDialogHeader(
-                  title: 'la asamblea',
-                  icon: Icons.account_balance_rounded,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  'Tienes datos guardados. ¿Qué quieres hacer?',
-                  style: TextStyle(
-                    color: CuboColors.white.withValues(alpha: 0.76),
-                    fontSize: 14,
-                    height: 1.35,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (hasSavedGame) ...[
-                  _dialogButton(
-                    text: 'Continuar partida',
-                    icon: Icons.play_arrow_rounded,
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      await _continueSavedGame();
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                if (hasLastPlayers) ...[
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      await _newGameWithLastPlayers();
-                    },
-                    style: secondaryButtonStyle(),
-                    icon: const Icon(Icons.history_rounded),
-                    label: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 13),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'ÚLTIMOS JUGADORES',
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(context);
-                    await _startFromScratch();
-                  },
-                  style: secondaryButtonStyle(),
-                  icon: const Icon(Icons.restart_alt_rounded),
-                  label: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 13),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'EMPEZAR DESDE CERO',
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      builder: (dialogContext) => CuboDialogFrame(
+        icon: Icons.account_balance_rounded,
+        title: 'la asamblea',
+        children: [
+          const CuboDialogNote('Hay una partida a medias. ¿Qué quieres hacer?'),
+          CuboDialogButton(
+            label: 'CONTINUAR PARTIDA',
+            onTap: () => Navigator.pop(dialogContext, true),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _dialogButton({
-    required String text,
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        style: mainButtonStyle(),
-        icon: Icon(icon, color: CuboColors.blue),
-        label: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              tr(text).toUpperCase(),
-              maxLines: 1,
-              softWrap: false,
-              style: const TextStyle(
-                color: CuboColors.blue,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.4,
-              ),
-            ),
+          CuboDialogButton(
+            label: 'REINICIAR',
+            primary: false,
+            onTap: () => Navigator.pop(dialogContext, false),
           ),
-        ),
+        ],
       ),
     );
+
+    if (continuar == true) {
+      await _continueSavedGame();
+    } else {
+      await prefs.remove(savedGameKey);
+    }
+  }
+
+  bool _mismosJugadores(String saved) {
+    try {
+      final data = jsonDecode(saved) as Map<String, dynamic>;
+      final guardados = [
+        for (final p in data['players'] as List) (p as Map)['name'].toString(),
+      ];
+      final actuales = [for (final p in _players) p.name];
+      return guardados.length == actuales.length &&
+          guardados.toSet().containsAll(actuales);
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Al cambiar los jugadores, la partida a medias deja de valer.
+  Future<void> _descartarPartidaGuardada() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(savedGameKey);
   }
 
   Future<void> _continueSavedGame() async {
@@ -212,61 +163,20 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     );
   }
 
-  Future<void> _newGameWithLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove(savedGameKey);
-    await _loadLastPlayers();
-
-    if (!mounted) return;
-    _snack('Últimos jugadores cargados para nueva partida');
-  }
-
-  Future<void> _startFromScratch() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove(savedGameKey);
-
-    setState(() {
-      _players.clear();
-      _controller.clear();
-    });
-
-    if (!mounted) return;
-    _snack('Empieza una partida nueva desde cero');
-  }
-
   Future<void> _loadLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(lastPlayersKey);
-
-    if (raw == null) {
-      setState(() {
-        _players.clear();
-      });
-      return;
-    }
-
-    final List<dynamic> names = jsonDecode(raw);
-
+    final names = await LastPlayers.load();
+    if (!mounted) return;
     setState(() {
-      _players.clear();
-      _players.addAll(
-        names.map((name) => AsambleaPlayer(name: name.toString())),
-      );
+      _players
+        ..clear()
+        ..addAll(
+          names.take(maxPlayers).map((name) => AsambleaPlayer(name: name)),
+        );
     });
   }
 
-  Future<void> _saveLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final names = _players.map((p) => p.name).toList();
-    await prefs.setString(lastPlayersKey, jsonEncode(names));
-  }
-
-  Future<void> _clearLastPlayers() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(lastPlayersKey);
-  }
+  Future<void> _saveLastPlayers() =>
+      LastPlayers.save(_players.map((p) => p.name).toList());
 
   String _nextAutomaticPlayerName() {
     int number = 1;
@@ -306,6 +216,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     });
 
     await _saveLastPlayers();
+    await _descartarPartidaGuardada();
   }
 
   Future<void> _removePlayer(int index) async {
@@ -313,11 +224,8 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
       _players.removeAt(index);
     });
 
-    if (_players.isEmpty) {
-      await _clearLastPlayers();
-    } else {
-      await _saveLastPlayers();
-    }
+    await _saveLastPlayers();
+    await _descartarPartidaGuardada();
   }
 
   bool _checkPlayersCount() {
@@ -337,17 +245,12 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     setState(() => _setupStep = step);
   }
 
-  /// Jugadores de derecha según el total (sin contar al Líder Oculto).
-  static int _rightCount(int total) {
-    if (total <= 6) return 1;
-    if (total <= 8) return 2;
-    return 3;
-  }
-
   void _startGame() {
     if (!_checkPlayersCount()) return;
 
-    final playersWithRoles = _assignRoles(_players);
+    final playersWithRoles = repartirRolesAsamblea([
+      for (final p in _players) p.name,
+    ]);
 
     Navigator.push(
       context,
@@ -355,27 +258,6 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
         builder: (_) => AsambleaRolesScreen(players: playersWithRoles),
       ),
     );
-  }
-
-  List<AsambleaPlayer> _assignRoles(List<AsambleaPlayer> originalPlayers) {
-    final random = Random();
-    final players =
-        originalPlayers.map((p) => AsambleaPlayer(name: p.name)).toList()
-          ..shuffle(random);
-
-    final numDerecha = _rightCount(players.length);
-
-    players[0].role = AsambleaRole.liderOculto;
-
-    for (int i = 1; i <= numDerecha; i++) {
-      players[i].role = AsambleaRole.derecha;
-    }
-
-    for (int i = numDerecha + 1; i < players.length; i++) {
-      players[i].role = AsambleaRole.izquierda;
-    }
-
-    return players;
   }
 
   void _snack(String text) {
@@ -426,8 +308,12 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
     );
   }
 
-  Widget buildTopBar({required bool compact}) {
+  /// «Atrás» vuelve al paso anterior de la configuración antes de salir.
+  void _atras() {
+    if (_setupStep > 0) setState(() => _setupStep--);
+  }
 
+  Widget buildTopBar({required bool compact}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -436,7 +322,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             circleButton(
               compact: compact,
@@ -464,7 +350,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
 
   Widget _buildSetupSteps() {
     final total = _players.length;
-    final right = _rightCount(total);
+    final right = asambleaRightCount(total);
     return CuboSetupSteps(
       index: _setupStep,
       onStepChanged: _goToStep,
@@ -489,7 +375,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CuboSetupInfoRow(
-                title: 'Líder Oculto',
+                title: 'Dictador',
                 icon: Icons.visibility_off_rounded,
                 value: '1',
               ),
@@ -514,7 +400,10 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: _setupStep == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.chill,
@@ -556,6 +445,7 @@ class _AsambleaSetupScreenState extends State<AsambleaSetupScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

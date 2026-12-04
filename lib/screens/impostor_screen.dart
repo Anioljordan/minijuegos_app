@@ -6,6 +6,7 @@ import '../widgets/i18n_text.dart';
 import '../data/impostor_data.dart';
 import '../core/app_settings.dart';
 import '../core/content_i18n.dart';
+import '../core/game_memory.dart';
 import '../core/impostor_i18n.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
@@ -65,14 +66,25 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   String selectedCategory = '';
   String selectedHint = '';
 
+
   @override
   void initState() {
     super.initState();
+    _loadLastPlayers();
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+  Future<void> _loadLastPlayers() async {
+    final saved = await LastPlayers.load();
+    if (!mounted || saved.isEmpty || playerNames.isNotEmpty) return;
+    setState(() {
+      playerNames = List<String>.of(saved.take(maxPlayers));
+      impostorsCount = impostorsCount
+          .clamp(1, math.max(1, playerNames.length - 1))
+          .toInt();
     });
   }
+
+  void _saveLastPlayers() => LastPlayers.save(playerNames);
 
   @override
   void dispose() {
@@ -97,7 +109,6 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
 
       playerSecrets = [];
       impostorIndexes = [];
-      playerNames = [];
 
       selectedWord = '';
       selectedCategory = '';
@@ -114,11 +125,28 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
       _secretSeen = false;
       playerSecrets = [];
       impostorIndexes = [];
-      playerNames = [];
       selectedWord = '';
       selectedCategory = '';
       selectedHint = '';
     });
+  }
+
+  /// «Atrás» retrocede un paso: partida → configuración → paso anterior de
+  /// la configuración → modos de juego → fuera.
+  void _atras() {
+    switch (currentStep) {
+      case ImpostorStep.modeSelection:
+        Navigator.pop(context);
+      case ImpostorStep.setup:
+        if (_setupStep > 0) {
+          setState(() => _setupStep--);
+        } else {
+          resetGame();
+        }
+      case ImpostorStep.passPhone:
+      case ImpostorStep.finished:
+        goToSetup(selectedMode!);
+    }
   }
 
   String _nextAutomaticPlayerName() {
@@ -158,6 +186,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
         impostorsCount = math.max(1, playerNames.length - 1);
       }
     });
+    _saveLastPlayers();
   }
 
   void _removePlayer(int index) {
@@ -170,6 +199,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
 
       impostorsCount = impostorsCount.clamp(1, maxImpostors).toInt();
     });
+    _saveLastPlayers();
   }
 
   void _changeImpostors(int change) {
@@ -185,7 +215,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     });
   }
 
-  void startGame() {
+  Future<void> startGame() async {
     if (playersCount < 3) {
       showCustomSnackBar('Tiene que haber al menos 3 jugadores');
       return;
@@ -213,21 +243,27 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
       return;
     }
 
-    switch (selectedMode!) {
+    final mode = selectedMode!;
+    // Lo que ya ha salido no se repite hasta agotar la lista (o hasta que
+    // pasa un tiempo sin jugar).
+    final bag = await NoRepeatBag.load('impostor_${mode.name}');
+    if (!mounted) return;
+
+    switch (mode) {
       case ImpostorMode.classic:
-        setupClassicMode();
+        setupClassicMode(bag);
         break;
 
       case ImpostorMode.roles:
-        setupRolesMode();
+        setupRolesMode(bag);
         break;
 
       case ImpostorMode.question:
-        setupQuestionMode();
+        setupQuestionMode(bag);
         break;
 
       case ImpostorMode.football:
-        setupFootballMode();
+        setupFootballMode(bag);
         break;
     }
 
@@ -238,17 +274,19 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     });
   }
 
-  void setupClassicMode() {
-    final categoryData =
-        classicWordsData[_random.nextInt(classicWordsData.length)];
+  void setupClassicMode(NoRepeatBag bag) {
+    final entries = [
+      for (final categoryData in classicWordsData)
+        for (final item in categoryData['words'] as List)
+          (
+            category: categoryData['category'] as String,
+            data: Map<String, dynamic>.from(item as Map),
+          ),
+    ];
+    final picked = bag.pick(entries, idOf: (e) => e.data['word'] as String);
+    final selectedData = picked.data;
 
-    final words = (categoryData['words'] as List)
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
-
-    final selectedData = words[_random.nextInt(words.length)];
-
-    selectedCategory = categoryData['category'] as String;
+    selectedCategory = picked.category;
     selectedWord = selectedData['word'] as String;
     selectedHint = _pickHint(selectedWord, selectedData['hints'] as List);
 
@@ -259,9 +297,11 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     });
   }
 
-  void setupRolesMode() {
-    final scenario =
-        rolesScenariosData[_random.nextInt(rolesScenariosData.length)];
+  void setupRolesMode(NoRepeatBag bag) {
+    final scenario = bag.pick(
+      rolesScenariosData,
+      idOf: (s) => s['place'] as String,
+    );
 
     final language = AppSettings.instance.language;
     final placeSource = scenario['place'] as String;
@@ -290,8 +330,8 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     });
   }
 
-  void setupQuestionMode() {
-    final pair = questionPairsData[_random.nextInt(questionPairsData.length)];
+  void setupQuestionMode(NoRepeatBag bag) {
+    final pair = bag.pick(questionPairsData, idOf: (p) => p['normal']!);
 
     selectedCategory = 'Pregunta';
     selectedWord = pair['normal']!;
@@ -306,9 +346,9 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
     });
   }
 
-  void setupFootballMode() {
+  void setupFootballMode(NoRepeatBag bag) {
     final pool = buildFootballPool(selectedFootballCategories);
-    final selected = pool[_random.nextInt(pool.length)];
+    final selected = bag.pick(pool, idOf: (s) => s.word.name);
 
     selectedCategory = _footballCategoryLabel(selected.category);
     selectedWord = selected.word.name;
@@ -560,7 +600,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             Row(
               children: [
@@ -1250,7 +1290,10 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
   }
 
   Widget buildPassPhone({required bool compact}) {
-    final isImpostor = currentPlayerIsImpostor();
+    // En el modo de preguntas el impostor no sabe que lo es: su carta
+    // tiene que verse igual que las demás, solo cambia la pregunta.
+    final isImpostor =
+        currentPlayerIsImpostor() && selectedMode != ImpostorMode.question;
     final isLast = currentPlayerIndex == playersCount - 1;
 
     return Column(
@@ -1270,6 +1313,9 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
             face: CuboSecretFace(
               icon: isImpostor ? Icons.visibility_off_rounded : modeIcon,
               color: isImpostor ? CuboColors.alert : modeColor,
+              illustration: isImpostor
+                  ? 'impostor_impostor'
+                  : 'impostor_inocente',
               label: isImpostor ? 'TU PAPEL' : selectedCategory,
               title: getPlayerSecretDisplay(),
               extra: showHints && selectedHint.isNotEmpty && isImpostor
@@ -1492,7 +1538,10 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: currentStep == ImpostorStep.modeSelection,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
 
       body: CuboGameBackground(
@@ -1547,6 +1596,7 @@ class _ImpostorScreenState extends State<ImpostorScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
+import '../core/game_memory.dart';
 import '../widgets/color_wheel_picker.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../widgets/cubo_setup_widgets.dart';
+import '../widgets/color_duel_results.dart';
+import '../core/color_match.dart';
 
 enum ColorDuelPhase { setup, ready, memorize, pick, roundResult, finalResult }
 
@@ -95,14 +98,20 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
 
   Timer? _timer;
 
+
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-    });
+    _loadLastPlayers();
   }
+
+  Future<void> _loadLastPlayers() async {
+    final saved = await LastPlayers.load();
+    if (!mounted || saved.isEmpty || _setupPlayerNames.isNotEmpty) return;
+    setState(() => _setupPlayerNames.addAll(saved.take(maxPlayers)));
+  }
+
+  void _saveLastPlayers() => LastPlayers.save(_setupPlayerNames);
 
   @override
   void dispose() {
@@ -211,7 +220,6 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
   }
 
   Widget _buildTopBar({required bool compact}) {
-
     final bool showRound = _phase != ColorDuelPhase.setup;
 
     return Column(
@@ -222,7 +230,7 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
             _circleButton(
               compact: compact,
@@ -433,6 +441,7 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
       _setupPlayerNames.add(name);
       _playerNameController.clear();
     });
+    _saveLastPlayers();
   }
 
   void _removeSetupPlayer(int index) {
@@ -443,6 +452,7 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     setState(() {
       _setupPlayerNames.removeAt(index);
     });
+    _saveLastPlayers();
   }
 
   void _changeRounds(int delta) {
@@ -472,29 +482,12 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     );
   }
 
-  double _colorDistance(Color a, Color b) {
-    final dr = a.red - b.red;
-    final dg = a.green - b.green;
-    final db = a.blue - b.blue;
+  /// Puntos de la ronda (0-1000) según lo parecido que se ve el color.
+  int _calculateScore(Color target, Color selected) =>
+      (colorMatch(target, selected) * 1000).round();
 
-    return sqrt((dr * dr + dg * dg + db * db).toDouble());
-  }
-
-  int _calculateScore(Color target, Color selected) {
-    const maxDistance = 441.67295593;
-    final distance = _colorDistance(target, selected);
-    final normalized = (1 - (distance / maxDistance)).clamp(0.0, 1.0);
-
-    return (normalized * 1000).round();
-  }
-
-  int _calculateAccuracyPercent(Color target, Color selected) {
-    const maxDistance = 441.67295593;
-    final distance = _colorDistance(target, selected);
-    final normalized = (1 - (distance / maxDistance)).clamp(0.0, 1.0);
-
-    return (normalized * 100).round();
-  }
+  int _calculateAccuracyPercent(Color target, Color selected) =>
+      (colorMatch(target, selected) * 100).round();
 
   Color get _currentSelectedColor =>
       Color.fromARGB(255, _red.round(), _green.round(), _blue.round());
@@ -631,6 +624,15 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     }
   }
 
+  /// «Atrás» retrocede un paso: partida → configuración → paso anterior.
+  void _atras() {
+    if (_phase != ColorDuelPhase.setup) {
+      _resetGame();
+    } else if (_setupStep > 0) {
+      setState(() => _setupStep--);
+    }
+  }
+
   void _resetGame() {
     _timer?.cancel();
 
@@ -660,22 +662,6 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     sorted.sort((a, b) => b.totalScore.compareTo(a.totalScore));
 
     return sorted;
-  }
-
-  Widget _sectionTitle(String text) {
-    return SizedBox(
-      width: double.infinity,
-      child: _singleLineResponsiveText(
-        tr(text).toLowerCase(),
-        style: TextStyle(
-          color: CuboColors.white,
-          fontSize: _isCompactScreen ? 24 : 30,
-          height: 0.95,
-          fontWeight: FontWeight.w900,
-          letterSpacing: -0.7,
-        ),
-      ),
-    );
   }
 
   void _goToSetupStep(int step) {
@@ -833,12 +819,13 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
                     ),
                     SizedBox(height: compact ? 14 : 18),
                     Text(
-                      tr('El color sale al pulsar Preparado'),
+                      '¿${player.name} preparado? Pulsa el botón para ver el color',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: CuboColors.whiteA(0.6),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        color: CuboColors.whiteA(0.78),
+                        fontSize: compact ? 14 : 15,
+                        height: 1.25,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
@@ -1105,75 +1092,6 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     );
   }
 
-  Widget _colorBlock({required String label, required Color color}) {
-    return Expanded(
-      child: Column(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: _singleLineResponsiveText(
-              tr(label).toUpperCase(),
-              alignment: Alignment.center,
-              style: TextStyle(
-                color: CuboColors.white.withValues(alpha: 0.72),
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.7,
-              ),
-            ),
-          ),
-          const SizedBox(height: 7),
-          Container(
-            height: 74,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: CuboRadii.mdAll,
-              border: Border.all(
-                color: CuboColors.white.withValues(alpha: 0.50),
-                width: 2,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _scoreBox({required String label, required String value}) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: CuboDecorations.glass(radius: CuboRadii.md),
-        child: Column(
-          children: [
-            SizedBox(
-              width: double.infinity,
-              child: _singleLineResponsiveText(
-                tr(label).toUpperCase(),
-                alignment: Alignment.center,
-                style: TextStyle(
-                  color: CuboColors.white.withValues(alpha: 0.62),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.7,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: const TextStyle(
-                color: CuboColors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildRoundResultPhase() {
     final roundRanking = _sortedPlayersByRound();
 
@@ -1183,100 +1101,15 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sectionTitle('Resultado de la ronda'),
-
-          const SizedBox(height: 14),
-
-          ...roundRanking.map((player) {
-            final playerIndex = _players.indexOf(player);
-            final Color targetForPlayer =
-                _gameMode == ColorDuelMode.sameColorForAll
-                ? _targetColor
-                : _playerTargetColors[playerIndex]!;
-
-            final accuracy = _calculateAccuracyPercent(
-              targetForPlayer,
-              player.selectedColor ?? Colors.black,
-            );
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _glassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      player.name,
-                      style: const TextStyle(
-                        color: CuboColors.white,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Row(
-                      children: [
-                        _colorBlock(label: 'Objetivo', color: targetForPlayer),
-                        const SizedBox(width: 12),
-                        _colorBlock(
-                          label: 'Elegido',
-                          color: player.selectedColor ?? Colors.transparent,
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: Container(
-                        height: 8,
-                        color: CuboColors.white.withValues(alpha: 0.12),
-                        child: FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: accuracy / 100,
-                          child: Container(color: CuboColors.chill),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 7),
-
-                    Text(
-                      'PRECISIÓN: $accuracy%',
-                      style: TextStyle(
-                        color: CuboColors.white.withValues(alpha: 0.74),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Row(
-                      children: [
-                        _scoreBox(
-                          label: 'Ronda',
-                          value: '+${player.lastRoundScore}',
-                        ),
-                        const SizedBox(width: 10),
-                        _scoreBox(
-                          label: 'Total',
-                          value: '${player.totalScore}',
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+          for (var i = 0; i < roundRanking.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: CuboEntrance(
+                index: i,
+                child: _filaRonda(i, roundRanking[i]),
               ),
-            );
-          }),
-
-          const SizedBox(height: 4),
-
+            ),
+          const SizedBox(height: 6),
           _primaryButton(
             text: _currentRound < _totalRounds
                 ? 'Siguiente ronda'
@@ -1289,9 +1122,25 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
     );
   }
 
+  Widget _filaRonda(int puesto, ColorDuelPlayer player) {
+    final playerIndex = _players.indexOf(player);
+    final objetivo = _gameMode == ColorDuelMode.sameColorForAll
+        ? _targetColor
+        : _playerTargetColors[playerIndex]!;
+    final elegido = player.selectedColor ?? Colors.black;
+    return ColorDuelRoundRow(
+      puesto: puesto,
+      nombre: player.name,
+      objetivo: objetivo,
+      elegido: elegido,
+      precision: _calculateAccuracyPercent(objetivo, elegido),
+      puntosRonda: player.lastRoundScore,
+      puntosTotal: player.totalScore,
+    );
+  }
+
   Widget _buildFinalResultPhase() {
     final finalRanking = _sortedPlayersByTotal();
-    final winner = finalRanking.first;
 
     return SingleChildScrollView(
       key: const ValueKey('finalResult'),
@@ -1299,114 +1148,13 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _glassCard(
-            child: Column(
-              children: [
-                CuboIllustration(
-                  'color_memory',
-                  size: _isCompactScreen ? 84 : 108,
-                  popIn: true,
-                ),
-
-                const SizedBox(height: 12),
-
-                const Text(
-                  'resultado\nfinal',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: CuboColors.white,
-                    fontSize: 38,
-                    height: 0.9,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.9,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                const CuboPillBar(),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  'Ganador: ${winner.name}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: CuboColors.white.withValues(alpha: 0.76),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
+          ColorDuelPodium(
+            ranking: [
+              for (final p in finalRanking)
+                ColorDuelStanding(p.name, p.totalScore),
+            ],
           ),
-
-          const SizedBox(height: 14),
-
-          ...finalRanking.asMap().entries.map((entry) {
-            final index = entry.key;
-            final player = entry.value;
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _glassCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: CuboColors.white.withValues(alpha: 0.85),
-                          width: 2,
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '${index + 1}',
-                          style: const TextStyle(
-                            color: CuboColors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 17,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    Expanded(
-                      child: Text(
-                        player.name,
-                        style: const TextStyle(
-                          color: CuboColors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-
-                    Text(
-                      '${player.totalScore} pts',
-                      style: TextStyle(
-                        color: CuboColors.white.withValues(alpha: 0.78),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-
-          const SizedBox(height: 8),
-
+          const SizedBox(height: 18),
           _primaryButton(
             text: 'Volver a jugar',
             icon: Icons.refresh_rounded,
@@ -1419,7 +1167,10 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CuboBackScope(
+      canPop: _phase == ColorDuelPhase.setup && _setupStep == 0,
+      onBack: _atras,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameBackground(
         accent: CuboColors.chill,
@@ -1467,6 +1218,7 @@ class _ColorDuelScreenState extends State<ColorDuelScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

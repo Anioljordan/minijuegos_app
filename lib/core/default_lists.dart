@@ -34,3 +34,14 @@ Future<List<String>> loadListWithDefaults(
   await prefs.setBool(seededKey, true);
   return result;
 }
+
+/// La lista original de la app sin repetidos, para «RESTAURAR LISTA».
+List<String> originalList(List<String> defaults) {
+  final result = <String>[];
+  final seen = <String>{};
+  for (final value in defaults) {
+    final text = value.trim();
+    if (text.isNotEmpty && seen.add(text.toLowerCase())) result.add(text);
+  }
+  return result;
+}

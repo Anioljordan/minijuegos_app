@@ -43,7 +43,7 @@ Future<void> showAsambleaRulesDialog(BuildContext context) {
                   icon: Icons.groups_rounded,
                   title: 'Roles secretos',
                   text:
-                      'Cada jugador mira su rol en secreto. Puede ser Izquierda, Derecha o Líder Oculto.',
+                      'Cada jugador mira su rol en secreto. Puede ser Izquierda, Derecha o Dictador.',
                   color: CuboColors.fiesta,
                 ),
 
@@ -51,7 +51,7 @@ Future<void> showAsambleaRulesDialog(BuildContext context) {
                   icon: Icons.balance_rounded,
                   title: 'Izquierda',
                   text:
-                      'La izquierda gana aprobando 5 leyes de izquierda o eliminando al Líder Oculto.',
+                      'La izquierda gana aprobando 5 leyes de izquierda o eliminando al Dictador.',
                   color: CuboColors.chill,
                 ),
 
@@ -59,7 +59,7 @@ Future<void> showAsambleaRulesDialog(BuildContext context) {
                   icon: Icons.gavel_rounded,
                   title: 'Derecha',
                   text:
-                      'La derecha gana aprobando 6 leyes de derecha o haciendo que el Líder Oculto llegue al poder.',
+                      'La derecha gana aprobando 6 leyes de derecha o haciendo que el Dictador llegue al poder.',
                   color: CuboColors.alert,
                 ),
 

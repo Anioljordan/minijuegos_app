@@ -7,7 +7,9 @@ import 'asamblea_setup_screen.dart';
 import 'asamblea_roles_screen.dart';
 import '../widgets/asamblea_law_board.dart';
 import '../widgets/asamblea_role_portrait.dart';
+import '../widgets/asamblea_law_cards.dart';
 import '../widgets/asamblea_rules_dialog.dart';
+import '../widgets/asamblea_winner_panel.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_dialog.dart';
 import '../widgets/cubo_game_widgets.dart';
@@ -47,6 +49,21 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
   int? siguientePresidenteForzado;
 
   bool partidaTerminada = false;
+
+  /// Siguiente casilla libre de cada tablero (destino de la carta aprobada).
+  final GlobalKey _slotIzquierdaKey = GlobalKey();
+  final GlobalKey _slotDerechaKey = GlobalKey();
+
+  /// La carta aprobada aparece en grande y vuela a su casilla del tablero.
+  Future<void> _animarLeyAlTablero(LeyType ley) async {
+    final key = ley == LeyType.izquierda ? _slotIzquierdaKey : _slotDerechaKey;
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    final target = box == null || !box.hasSize
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    await playAsambleaLawFlight(context, ley: ley, target: target);
+  }
+
   Future<void> _mostrarDialogoSalirTablero() async {
     await showCuboDialog(
       context: context,
@@ -188,78 +205,24 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
 
     final confirmado = await showCuboDialog<bool>(
       context: context,
-      barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-          decoration: CuboDecorations.dialog(),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const CuboDialogHeader(
-                title: 'sacar ley',
-                icon: Icons.casino_rounded,
-              ),
-              const SizedBox(height: 18),
-              Text(
-                '¿Seguro que quieres sacar una ley aleatoria? Una vez confirmada se añadirá directamente al tablero.',
-                style: TextStyle(
-                  color: CuboColors.white.withValues(alpha: 0.78),
-                  fontSize: 14,
-                  height: 1.35,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(dialogContext, false),
-                      style: secondaryButtonStyle(),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text(
-                          'CANCELAR',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(dialogContext, true),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: CuboColors.alert,
-                        foregroundColor: CuboColors.white,
-                        elevation: 0,
-                        shape: const StadiumBorder(),
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text(
-                          'CONFIRMAR',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+      builder: (dialogContext) => CuboDialogFrame(
+        icon: Icons.casino_rounded,
+        title: 'sacar ley',
+        children: [
+          const CuboDialogNote(
+            '¿Seguro que quieres sacar una ley aleatoria? Una vez confirmada se añadirá directamente al tablero.',
           ),
-        ),
+          CuboDialogButton(
+            label: 'CONFIRMAR',
+            color: CuboColors.alert,
+            onTap: () => Navigator.pop(dialogContext, true),
+          ),
+          CuboDialogButton(
+            label: 'CANCELAR',
+            primary: false,
+            onTap: () => Navigator.pop(dialogContext, false),
+          ),
+        ],
       ),
     );
 
@@ -270,6 +233,9 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
 
     final ley = mazo.removeAt(0);
 
+    await _animarLeyAlTablero(ley);
+    if (!mounted) return;
+
     setState(() {
       if (ley == LeyType.izquierda) {
         leyesIzquierda++;
@@ -279,97 +245,7 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     });
 
     await _guardarPartida();
-
     if (!mounted) return;
-
-    await showCuboDialog(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-          decoration: CuboDecorations.dialog(),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: _colorLey(ley),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: CuboColors.white, width: 2.4),
-                ),
-                child: Icon(
-                  ley == LeyType.izquierda
-                      ? Icons.shield_outlined
-                      : Icons.gavel_rounded,
-                  color: CuboColors.white,
-                  size: 38,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'ley aprobada',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: CuboColors.white,
-                  fontSize: 32,
-                  height: 0.95,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.8,
-                ),
-              ),
-              const SizedBox(height: 14),
-              const CuboPillBar(),
-              const SizedBox(height: 18),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                decoration: BoxDecoration(
-                  color: _colorLey(ley),
-                  borderRadius: CuboRadii.lgAll,
-                  border: Border.all(color: CuboColors.white, width: 2),
-                ),
-                child: Text(
-                  tr(_textoLey(ley)).toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: CuboColors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  style: mainButtonStyle(),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      'CONTINUAR',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
 
     await _comprobarVictoriaPorLeyes();
     if (partidaTerminada) return;
@@ -380,28 +256,6 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     }
 
     await _guardarPartida();
-  }
-
-  Color _colorLey(LeyType ley) {
-    // Mismos colores que los marcadores del tablero.
-    return ley == LeyType.izquierda ? CuboColors.chill : CuboColors.alert;
-  }
-
-  String _textoLey(LeyType ley) {
-    return ley == LeyType.izquierda ? 'Ley de Izquierda' : 'Ley de Derecha';
-  }
-
-  String _textoRol(AsambleaRole? role) {
-    switch (role) {
-      case AsambleaRole.izquierda:
-        return 'Izquierda';
-      case AsambleaRole.derecha:
-        return 'Derecha';
-      case AsambleaRole.liderOculto:
-        return 'Dictador';
-      default:
-        return '';
-    }
   }
 
   PoderDerecha _getPoderDerechaActual() =>
@@ -469,7 +323,10 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     }
 
     final leyFinal = await _modalPortavoz(cartasTrasPresidente);
-    if (leyFinal == null) return;
+    if (leyFinal == null || !mounted) return;
+
+    await _animarLeyAlTablero(leyFinal);
+    if (!mounted) return;
 
     setState(() {
       if (leyFinal == LeyType.izquierda) {
@@ -490,26 +347,6 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
 
     _pasarSiguienteTurno();
     await _guardarPartida();
-  }
-
-  /// Carta de ley dentro de un popup; oculta, solo muestra el reverso.
-  Widget _dialogLeyCard({
-    required LeyType ley,
-    required bool visible,
-    required VoidCallback? onTap,
-    bool selected = false,
-  }) {
-    return CuboDialogOption(
-      label: visible ? _textoLey(ley) : 'Carta oculta',
-      icon: visible
-          ? (ley == LeyType.izquierda
-                ? Icons.shield_rounded
-                : Icons.gavel_rounded)
-          : Icons.visibility_off_rounded,
-      color: visible ? _colorLey(ley) : null,
-      selected: selected,
-      onTap: onTap,
-    );
   }
 
   /// Opciones (índice, nombre) de los jugadores vivos.
@@ -548,21 +385,19 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                           : 'Selecciona las 2 cartas que pasarán a la siguiente elección'
                     : 'Cartas ocultas para pasar el móvil',
               ),
-              for (var index = 0; index < cartas.length; index++)
-                _dialogLeyCard(
-                  ley: cartas[index],
-                  visible: cartasVisibles,
-                  selected:
-                      cartasVisibles && cartasSeleccionadas.contains(index),
-                  onTap: cartasVisibles
-                      ? () => setModalState(() {
-                          if (!cartasSeleccionadas.remove(index) &&
-                              cartasSeleccionadas.length < 2) {
-                            cartasSeleccionadas.add(index);
-                          }
-                        })
-                      : null,
-                ),
+              AsambleaLawHand(
+                cards: cartas,
+                hidden: !cartasVisibles,
+                selected: cartasSeleccionadas,
+                onTap: cartasVisibles
+                    ? (index) => setModalState(() {
+                        if (!cartasSeleccionadas.remove(index) &&
+                            cartasSeleccionadas.length < 2) {
+                          cartasSeleccionadas.add(index);
+                        }
+                      })
+                    : null,
+              ),
               CuboDialogButton(
                 label: 'CONFIRMAR CARTAS',
                 onTap: cartasVisibles && listas
@@ -608,18 +443,17 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                   ? 'Pulsa una carta para aprobarla'
                   : 'Cartas ocultas para pasar el móvil',
             ),
-            for (var index = 0; index < cartas.length; index++)
-              _dialogLeyCard(
-                ley: cartas[index],
-                visible: cartasVisibles,
-                onTap: cartasVisibles
-                    ? () {
-                        // La otra carta se descarta.
-                        descarte.add(cartas[1 - index]);
-                        Navigator.pop(dialogContext, cartas[index]);
-                      }
-                    : null,
-              ),
+            AsambleaLawHand(
+              cards: cartas,
+              hidden: !cartasVisibles,
+              onTap: cartasVisibles
+                  ? (index) {
+                      // La otra carta se descarta.
+                      descarte.add(cartas[1 - index]);
+                      Navigator.pop(dialogContext, cartas[index]);
+                    }
+                  : null,
+            ),
           ],
         ),
       ),
@@ -685,11 +519,9 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
         icon: Icons.search_rounded,
         title: 'resultado',
         children: [
-          Center(
-            child: AsambleaRolePortrait(role: players[elegido].role, size: 170),
-          ),
-          CuboDialogNote(
-            '${players[elegido].name} es ${_textoRol(players[elegido].role)}',
+          AsambleaRoleVerdict(
+            name: players[elegido].name,
+            role: players[elegido].role,
           ),
           CuboDialogButton(
             label: 'CERRAR',
@@ -723,8 +555,7 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
                   ? 'Memoriza las leyes y vuelve a ocultarlas si vas a pasar el móvil'
                   : 'Cartas ocultas para pasar el móvil',
             ),
-            for (final ley in preview)
-              _dialogLeyCard(ley: ley, visible: cartasVisibles, onTap: null),
+            AsambleaLawHand(cards: preview, hidden: !cartasVisibles),
             CuboDialogButton(
               label: 'CERRAR',
               onTap: () => Navigator.pop(dialogContext),
@@ -751,6 +582,7 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     });
 
     await _guardarPartida();
+    await _mostrarEliminado(players[elegido]);
 
     if (players[elegido].role == AsambleaRole.liderOculto) {
       partidaTerminada = true;
@@ -760,6 +592,30 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
         'El Dictador ha sido eliminado.',
       );
     }
+  }
+
+  /// Al eliminar a alguien se revela lo que era.
+  Future<void> _mostrarEliminado(AsambleaPlayer jugador) async {
+    if (!mounted) return;
+    await showCuboDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => CuboDialogFrame(
+        icon: Icons.close_rounded,
+        title: 'eliminado',
+        children: [
+          AsambleaRoleVerdict(
+            name: jugador.name,
+            role: jugador.role,
+            past: true,
+          ),
+          CuboDialogButton(
+            label: 'CONTINUAR',
+            onTap: () => Navigator.pop(dialogContext),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _elegirSiguientePresidente() async {
@@ -803,471 +659,81 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
     await showAsambleaRulesDialog(context);
   }
 
-  List<AsambleaPlayer> _crearNuevaPartidaMismosJugadores() {
-    final random = Random();
+  /// Nueva partida con los mismos jugadores: se reparten roles nuevos y se
+  /// va directamente al reparto, sin pasar por la configuración.
+  Future<void> _reiniciarMismosJugadores() async {
+    final nuevosJugadores = repartirRolesAsamblea([
+      for (final player in players) player.name,
+    ]);
+    await _borrarPartidaGuardada();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => AsambleaRolesScreen(players: nuevosJugadores),
+      ),
+    );
+  }
 
-    final nuevosJugadores =
-        players
-            .map((player) => AsambleaPlayer(name: player.name, isAlive: true))
-            .toList()
-          ..shuffle(random);
-
-    final total = nuevosJugadores.length;
-
-    int numDerecha;
-
-    if (total <= 6) {
-      numDerecha = 1;
-    } else if (total <= 8) {
-      numDerecha = 2;
-    } else {
-      numDerecha = 3;
-    }
-
-    nuevosJugadores[0].role = AsambleaRole.liderOculto;
-
-    for (int i = 1; i <= numDerecha; i++) {
-      nuevosJugadores[i].role = AsambleaRole.derecha;
-    }
-
-    for (int i = numDerecha + 1; i < nuevosJugadores.length; i++) {
-      nuevosJugadores[i].role = AsambleaRole.izquierda;
-    }
-
-    return nuevosJugadores;
+  /// Vuelve a la configuración (con los últimos jugadores ya puestos) para
+  /// cambiar quién juega.
+  Future<void> _reiniciarConOtrosJugadores() async {
+    await _borrarPartidaGuardada();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AsambleaSetupScreen()),
+      (route) => route.isFirst,
+    );
   }
 
   Future<void> _mostrarGanador(String titulo, String mensaje) async {
-    final bool ganaIzquierda = titulo.toLowerCase().contains('izquierda');
-
-    final Color winnerColor = ganaIzquierda
-        ? CuboColors.chill
-        : CuboColors.alert;
-
-    final String winnerName = ganaIzquierda ? 'IZQUIERDA' : 'DERECHA';
-
-    final IconData winnerIcon = ganaIzquierda
-        ? Icons.shield_outlined
-        : Icons.gavel_rounded;
+    final ganaIzquierda = titulo.toLowerCase().contains('izquierda');
 
     await showCuboDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.70),
-      builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 24,
+      builder: (dialogContext) => CuboDialogFrame(
+        icon: Icons.emoji_events_rounded,
+        title: 'fin de la partida',
+        children: [
+          AsambleaWinnerPanel(
+            ganaIzquierda: ganaIzquierda,
+            motivo: mensaje,
+            leyesIzquierda: leyesIzquierda,
+            leyesDerecha: leyesDerecha,
+            players: players,
           ),
-          child: Container(
-            width: double.infinity,
-            clipBehavior: Clip.antiAlias,
-            decoration: CuboDecorations.dialog(),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // CABECERA GANADORA
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 4),
-                    child: Column(
-                      children: [
-                        const CuboIllustration(
-                          'asamblea',
-                          size: 104,
-                          popIn: true,
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        const CuboStatusChip(
-                          'FIN DE LA PARTIDA',
-                          icon: Icons.emoji_events_rounded,
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        const Text(
-                          '¡GANA!',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: CuboColors.white,
-                            fontSize: 28,
-                            height: 0.9,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.6,
-                          ),
-                        ),
-
-                        const SizedBox(height: 5),
-
-                        Text(
-                          winnerName,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: CuboColors.white,
-                            fontSize: 43,
-                            height: 0.9,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1.3,
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        Container(
-                          width: 56,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: winnerColor,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // CONTENIDO
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // MOTIVO DE LA VICTORIA
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(15),
-                          decoration: CuboDecorations.glass(
-                            selected: true,
-                            radius: CuboRadii.md,
-                            accent: winnerColor,
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CuboIconCircle(
-                                icon: winnerIcon,
-                                size: 36,
-                                color: winnerColor,
-                              ),
-
-                              const SizedBox(width: 12),
-
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'MOTIVO DE LA VICTORIA',
-                                      style: TextStyle(
-                                        color: CuboColors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.8,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 6),
-
-                                    Text(
-                                      mensaje,
-                                      style: TextStyle(
-                                        color: CuboColors.white.withValues(
-                                          alpha: 0.82,
-                                        ),
-                                        fontSize: 14,
-                                        height: 1.3,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        // MARCADOR FINAL
-                        const Text(
-                          'MARCADOR FINAL',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: CuboColors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: CuboColors.chill.withValues(
-                                    alpha: 0.22,
-                                  ),
-                                  borderRadius: CuboRadii.mdAll,
-                                  border: Border.all(
-                                    color: CuboColors.chill,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    const Icon(
-                                      Icons.shield_outlined,
-                                      color: CuboColors.white,
-                                      size: 25,
-                                    ),
-
-                                    const SizedBox(height: 7),
-
-                                    const Text(
-                                      'IZQUIERDA',
-                                      style: TextStyle(
-                                        color: CuboColors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 5),
-
-                                    Text(
-                                      '$leyesIzquierda',
-                                      style: const TextStyle(
-                                        color: CuboColors.white,
-                                        fontSize: 32,
-                                        height: 0.9,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(width: 10),
-
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: CuboColors.alert.withValues(
-                                    alpha: 0.22,
-                                  ),
-                                  borderRadius: CuboRadii.mdAll,
-                                  border: Border.all(
-                                    color: CuboColors.alert,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    const Icon(
-                                      Icons.gavel_rounded,
-                                      color: CuboColors.white,
-                                      size: 25,
-                                    ),
-
-                                    const SizedBox(height: 7),
-
-                                    const Text(
-                                      'DERECHA',
-                                      style: TextStyle(
-                                        color: CuboColors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 5),
-
-                                    Text(
-                                      '$leyesDerecha',
-                                      style: const TextStyle(
-                                        color: CuboColors.white,
-                                        fontSize: 32,
-                                        height: 0.9,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        // MISMOS JUGADORES
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              final nuevosJugadores =
-                                  _crearNuevaPartidaMismosJugadores();
-
-                              await _borrarPartidaGuardada();
-
-                              if (!mounted) return;
-
-                              Navigator.of(dialogContext).pop();
-
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (_) => AsambleaRolesScreen(
-                                    players: nuevosJugadores,
-                                  ),
-                                ),
-                              );
-                            },
-                            style: CuboButtons.primary(padding: null),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 13,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.replay_rounded, size: 22),
-                                  SizedBox(width: 9),
-                                  Expanded(
-                                    child: Text(
-                                      'REPETIR · MISMOS JUGADORES',
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        height: 1.05,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 31),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        // CAMBIAR JUGADORES
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: () async {
-                              await _borrarPartidaGuardada();
-
-                              if (!mounted) return;
-
-                              Navigator.of(dialogContext).pop();
-
-                              Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (_) => const AsambleaSetupScreen(),
-                                ),
-                                (route) => route.isFirst,
-                              );
-                            },
-                            style: secondaryButtonStyle(),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.group_add_outlined, size: 21),
-                                  SizedBox(width: 9),
-                                  Text(
-                                    'CAMBIAR JUGADORES',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        // MENÚ PRINCIPAL
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: () async {
-                              await _borrarPartidaGuardada();
-
-                              if (!mounted) return;
-
-                              Navigator.of(dialogContext).pop();
-
-                              Navigator.of(
-                                context,
-                              ).popUntil((route) => route.isFirst);
-                            },
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: CuboColors.whiteA(0.78),
-                              side: BorderSide(
-                                color: CuboColors.whiteA(0.38),
-                                width: 1.4,
-                              ),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 13),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.home_outlined, size: 20),
-                                  SizedBox(width: 9),
-                                  Text(
-                                    'MENÚ PRINCIPAL',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          CuboDialogButton(
+            label: 'REINICIAR PARTIDA',
+            onTap: () {
+              Navigator.of(dialogContext).pop();
+              _reiniciarMismosJugadores();
+            },
           ),
-        );
-      },
+          CuboDialogButton(
+            label: 'REINICIAR CON OTROS JUGADORES',
+            primary: false,
+            onTap: () {
+              Navigator.of(dialogContext).pop();
+              _reiniciarConOtrosJugadores();
+            },
+          ),
+          CuboDialogButton(
+            label: 'MENÚ PRINCIPAL',
+            primary: false,
+            onTap: () async {
+              await _borrarPartidaGuardada();
+              if (!mounted || !dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _reiniciarPartida() async {
-    final confirmado = await showCuboDialog<bool>(
+    final opcion = await showCuboDialog<int>(
       context: context,
       builder: (dialogContext) => CuboDialogFrame(
         icon: Icons.restart_alt_rounded,
@@ -1275,23 +741,25 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
         children: [
           const CuboDialogNote('Se perderá el progreso actual.'),
           CuboDialogButton(
-            label: 'REINICIAR',
-            onTap: () => Navigator.pop(dialogContext, true),
+            label: 'REINICIAR PARTIDA',
+            onTap: () => Navigator.pop(dialogContext, 1),
+          ),
+          CuboDialogButton(
+            label: 'REINICIAR CON OTROS JUGADORES',
+            primary: false,
+            onTap: () => Navigator.pop(dialogContext, 2),
           ),
           CuboDialogButton(
             label: 'CANCELAR',
             primary: false,
-            onTap: () => Navigator.pop(dialogContext, false),
+            onTap: () => Navigator.pop(dialogContext),
           ),
         ],
       ),
     );
 
-    if (confirmado != true) return;
-
-    await _borrarPartidaGuardada();
-    if (!mounted) return;
-    Navigator.pop(context);
+    if (opcion == 1) await _reiniciarMismosJugadores();
+    if (opcion == 2) await _reiniciarConOtrosJugadores();
   }
 
   void _snack(String text) {
@@ -1497,6 +965,8 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
             total: 5,
             active: leyesIzquierda,
             palette: AsambleaBoardPalette.izquierda,
+            nextSlotKey: _slotIzquierdaKey,
+            lawCard: const AsambleaLawCardFace(ley: LeyType.izquierda),
             compact: compact,
           ),
         ),
@@ -1508,6 +978,8 @@ class _AsambleaBoardScreenState extends State<AsambleaBoardScreen> {
             total: 6,
             active: leyesDerecha,
             palette: AsambleaBoardPalette.derecha,
+            nextSlotKey: _slotDerechaKey,
+            lawCard: const AsambleaLawCardFace(ley: LeyType.derecha),
             powers: poderes,
             legend: leyenda,
             compact: compact,

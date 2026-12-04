@@ -28,13 +28,14 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Fiesta muestra sus 7 juegos en la cuadrícula', (tester) async {
+  // La Ruleta solo sale en la web, así que en el móvil quedan 6.
+  testWidgets('Fiesta muestra sus 6 juegos en la cuadrícula', (tester) async {
     tallView(tester);
     await _pumpMenu(tester, const FiestaScreen());
 
     expect(find.text('fiesta'), findsOneWidget);
     final layout = tester.widget<CuboMenuLayout>(find.byType(CuboMenuLayout));
-    expect(layout.games, hasLength(7));
+    expect(layout.games, hasLength(6));
     for (final game in layout.games) {
       expect(find.text(tr(game.title)), findsOneWidget);
     }
@@ -96,7 +97,8 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Green flag'), findsOneWidget);
       expect(find.text('Red flag'), findsOneWidget);
-      expect(find.text('QUE NO MIRE EL JUGADOR 2'), findsOneWidget);
+      // Empieza el jugador 1 con la posición tapada (el ojo para verla).
+      expect(find.byIcon(Icons.visibility_rounded), findsWidgets);
     });
   });
 

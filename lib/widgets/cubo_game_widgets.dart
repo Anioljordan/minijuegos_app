@@ -514,3 +514,30 @@ class CuboRulesItem extends StatelessWidget {
     );
   }
 }
+
+/// Hace que «atrás» (el logo, el botón del sistema o el gesto) retroceda un
+/// solo paso dentro de la pantalla. Mientras [canPop] sea falso, en vez de
+/// salir se llama a [onBack]; cuando es verdadero se sale de la pantalla.
+class CuboBackScope extends StatelessWidget {
+  final bool canPop;
+  final VoidCallback onBack;
+  final Widget child;
+
+  const CuboBackScope({
+    super.key,
+    required this.canPop,
+    required this.onBack,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack();
+      },
+      child: child,
+    );
+  }
+}

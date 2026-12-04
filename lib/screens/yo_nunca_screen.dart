@@ -2,10 +2,12 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../widgets/i18n_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/game_memory.dart';
 import '../widgets/app_logo_button.dart';
 import '../widgets/cubo_dialog.dart';
 import '../widgets/cubo_game_widgets.dart';
 import '../core/default_lists.dart';
+import '../widgets/cubo_list_actions.dart';
 import '../data/yo_nunca_data.dart';
 
 class YoNuncaScreen extends StatefulWidget {
@@ -19,6 +21,9 @@ class YoNuncaScreen extends StatefulWidget {
 
 class _YoNuncaScreenState extends State<YoNuncaScreen> {
   final Random random = Random();
+
+  /// Contenido que ya ha salido en partidas recientes.
+  NoRepeatBag? _bolsa;
 
   final TextEditingController fraseController = TextEditingController();
 
@@ -131,7 +136,10 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
       legacyKeys: legacyKeys,
     );
 
+    final bolsa = await NoRepeatBag.load('yo_nunca');
+
     if (!mounted) return;
+    _bolsa = bolsa;
 
     final lista = List<String>.from(guardadas);
 
@@ -139,9 +147,10 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
     List<String> restantes = [];
 
     if (lista.isNotEmpty) {
-      restantes = List<String>.from(lista)..shuffle(random);
+      restantes = bolsa.drawPile(lista);
 
       actual = restantes.removeLast();
+      bolsa.markUsed(actual);
     }
 
     setState(() {
@@ -370,6 +379,20 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
     await guardarFrases();
   }
 
+  /// Sustituye toda la lista (vacía u original) y empieza la baraja de nuevo.
+  Future<void> _reemplazarFrases(List<String> nuevas) async {
+    setState(() {
+      frases = nuevas;
+      preguntasRestantes = [];
+      preguntaActual = '';
+    });
+    await guardarFrases();
+  }
+
+  Future<void> vaciarLista() => _reemplazarFrases([]);
+
+  Future<void> restaurarLista() => _reemplazarFrases(originalList(yoNuncaFrases));
+
   void volverAlJuego() {
     if (frases.isEmpty) {
       setState(() {
@@ -430,6 +453,7 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
     }
 
     final siguiente = preguntasRestantes.removeLast();
+    _bolsa?.markUsed(siguiente);
 
     setState(() {
       preguntaActual = siguiente;
@@ -466,7 +490,7 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
           children: [
             AppLogoButton(
               compact: compact,
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.maybePop(context),
             ),
 
             CuboCircleButton(
@@ -902,6 +926,13 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 8),
+        CuboListActions(
+          compact: compact,
+          onVaciar: vaciarLista,
+          onRestaurar: restaurarLista,
+        ),
+
         SizedBox(height: compact ? 12 : 16),
 
         Row(
@@ -1085,7 +1116,10 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
       );
     }
 
-    return Scaffold(
+    return CuboBackScope(
+      canPop: !configurando,
+      onBack: volverAlJuego,
+      child: Scaffold(
       backgroundColor: CuboColors.blue,
       body: CuboGameScope(
         child: CuboBackground(
@@ -1143,6 +1177,7 @@ class _YoNuncaScreenState extends State<YoNuncaScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

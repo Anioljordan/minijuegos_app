@@ -698,21 +698,34 @@ class CuboPlayersEditor extends StatelessWidget {
             ),
           )
         else
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Column(
             children: [
-              for (var i = 0; i < players.length; i++)
-                _PlayerChip(
-                  name: players[i],
-                  accent: accent,
-                  onRemove: () => onRemove(i),
+              for (var row = 0; row < players.length; row += 2)
+                Padding(
+                  padding: EdgeInsets.only(top: row == 0 ? 0 : 8),
+                  child: Row(
+                    children: [
+                      Expanded(child: _chipAt(row)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: row + 1 < players.length
+                            ? _chipAt(row + 1)
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),
       ],
     );
   }
+
+  Widget _chipAt(int i) => _PlayerChip(
+        name: players[i],
+        accent: accent,
+        onRemove: () => onRemove(i),
+      );
 }
 
 class _PlayerChip extends StatelessWidget {
@@ -730,13 +743,12 @@ class _PlayerChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
     return Container(
-      padding: const EdgeInsets.fromLTRB(5, 5, 4, 5),
+      padding: const EdgeInsets.fromLTRB(5, 5, 2, 5),
       decoration: BoxDecoration(
         color: _SetupColors.row,
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
           CircleAvatar(
             radius: 15,
@@ -751,8 +763,7 @@ class _PlayerChip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 140),
+          Expanded(
             child: Text(
               name,
               maxLines: 1,
@@ -764,10 +775,18 @@ class _PlayerChip extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            onPressed: onRemove,
-            visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.close_rounded, color: _SetupColors.soft, size: 18),
+          GestureDetector(
+            onTap: onRemove,
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(
+              width: 34,
+              height: 34,
+              child: Icon(
+                Icons.close_rounded,
+                color: _SetupColors.soft,
+                size: 18,
+              ),
+            ),
           ),
         ],
       ),
